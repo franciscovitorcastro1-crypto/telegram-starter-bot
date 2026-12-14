@@ -135,6 +135,9 @@ export function registerCommands(bot) {
 
   bot.command("start", async (ctx) => {
     const codigoIndicacao = ctx.match?.trim();
+
+    await atualizarUsuario(ctx.from.id, () => {});
+
     const bancoIndicacoes = await lerBanco();
 
 if (
