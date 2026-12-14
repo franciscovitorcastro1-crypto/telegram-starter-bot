@@ -267,7 +267,7 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
       "📢 Sessão de Afiliado\n\n" +
       `👥 Total de referidos: ${totalReferidos}\n` +
       `💵 1º depósito concluído: ${indicadosDepositantes}\n` +
-      `💰 Comissões acumuladas (40%): R$ ${formatarSaldo(totalComissao)}\n\n` +
+      `💰 Comissões acumuladas (15%): R$ ${formatarSaldo(totalComissao)}\n\n` +
       "🔗 Seu link de indicação:\n" +
       `${linkAfiliado}\n\n` +
       "📄 Propagandas prontas:\n" +
@@ -415,7 +415,7 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
 
     if (infoComissao) {
       msg +=
-        `\n\n💸 Comissão de 40% (1º depósito) para o afiliado ` +
+        `\n\n💸 Comissão de 15% (1º depósito) para o afiliado ` +
         `${infoComissao.idAfiliado}: +R$ ${formatarSaldo(infoComissao.comissao)}`;
     }
 
