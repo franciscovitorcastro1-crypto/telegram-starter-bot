@@ -452,19 +452,56 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     );
   });
 
-     bot.callbackQuery("cc_full", async (ctx) => {
-    await ctx.answerCallbackQuery();
+         const usuario = await buscarUsuario(ctx.from.id).catch(() => null);
+    const saldo = Number(usuario?.saldo ?? 0).toFixed(2);
+    const pontos = Number(usuario?.pontos ?? 0);
+    const valorPontos = (pontos * 0.1).toFixed(2);
 
-        const tecladoTeste = new InlineKeyboard()
+    const tecladoCcFull = new InlineKeyboard()
+      .text("💳 Unitária", "cc_full_unitaria")
+      .row()
+      .switchInlineQueryCurrentChat("🏛️ Pesquisar banco", "search_full bank ")
+      .switchInlineQueryCurrentChat("💳 Pesquisar bin", "search_full bin ")
+      .row()
+      .switchInlineQueryCurrentChat("🏷️ Pesquisar bandeira", "search_full vendor ")
+      .switchInlineQueryCurrentChat("⭐ Pesquisar nível", "search_full level ")
+      .row()
+      .switchInlineQueryCurrentChat("🌎 Pesquisar país", "search_full country ")
+      .row()
       .text("⬅️ Voltar", "comprar_cc");
 
     await ctx.editMessageText(
-      "💳 Teste CC Full\n\nDestravou!",
+      "💳 *CC Full*\n\n" +
+      "🛠 *SUPORTE / TROCAS*\n" +
+      "↳ @tropadoportuga171\n\n" +
+      "────────────────────────\n\n" +
+      "• Escolha abaixo o produto que deseja comprar.\n" +
+      "• Navegue pelos filtros rápidos ou pegue na opção unitária.\n" +
+      "• Tudo organizado para facilitar sua busca sem perder tempo.\n\n" +
+      "🏛 *Carteira:*\n" +
+      `├ ID: \`${ctx.from.id}\`\n` +
+      `├ Saldo: R$ ${saldo}\n` +
+      `└ Pontos: ${pontos} (~R$${valorPontos})\n\n` +
+      "────────────────────────\n\n" +
+      "📌 *Como funciona a pesquisa:*\n" +
+      "• Clique em qualquer botão de pesquisa abaixo.\n" +
+      "• Digite o que você procura logo após o comando que vai aparecer na barra de mensagem.\n" +
+      "• Selecione o resultado da lista para ver os detalhes completos e comprar com segurança.\n" +
+      "• Você pode filtrar por banco, BIN, bandeira, nível ou país direto no chat atual.\n\n" +
+      "────────────────────────\n\n" +
+      "💎 *Vantagens e benefícios:*\n" +
+      "• Busca rápida e prática direto na conversa.\n" +
+      "• Informações organizadas para você escolher com tranquilidade.\n" +
+      "• Seus pontos acumulados continuam aparecendo na sua carteira.\n\n" +
+      "⚠️ *Atenção:*\n" +
+      "• Confira sempre os dados antes de finalizar a compra.\n" +
+      "• Em caso de dúvida ou troca, fale direto com o suporte oficial.\n" +
+      "• Evite clicar várias vezes rápido enquanto o sistema carrega a resposta.",
       {
-        reply_markup: tecladoTeste
+        parse_mode: "Markdown",
+        reply_markup: tecladoCcFull
       }
     );
-  });
 
   bot.callbackQuery("cc_full_unitaria", async (ctx) => {
     await ctx.answerCallbackQuery();
