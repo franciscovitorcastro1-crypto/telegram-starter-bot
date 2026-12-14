@@ -7,6 +7,11 @@ const imagem = "https://files.catbox.moe/elvg8q.jpg";
 const MINIMO_RESGATE = 20;
 const PONTOS_POR_COMPRA = 1;
 const ID_DONO = 5571184130;
+const PORCENTAGEM_COMISSAO = 0.4; // 40% no primeiro depósito
+
+function arredondarCentavos(valor) {
+  return Math.round((Number(valor || 0) + Number.EPSILON) * 100) / 100;
+}
 
 const pastaDados = new URL("../data/", import.meta.url);
 const arquivoBanco = new URL("../data/usuarios.json", import.meta.url);
@@ -246,27 +251,31 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
   bot.callbackQuery("conta_afiliado", async (ctx) => {
   await ctx.answerCallbackQuery();
 
-  const idAfiliado = String(ctx.from.id);
-  const banco = await lerBanco();
+       const idAfiliado = String(ctx.from.id);
+    const banco = await lerBanco();
 
-  const totalReferidos = Object.values(banco)
-    .filter(usuario => usuario.indicadoPor === idAfiliado)
-    .length;
+    const referidos = Object.entries(banco)
+      .filter(([, usuario]) => String(usuario.indicadoPor) === idAfiliado);
 
-  const linkAfiliado =
-    `https://t.me/ptg_ccfuzil_bot?start=${idAfiliado}`;
+    const totalReferidos = referidos.length;
+    const indicadosDepositantes = referidos.filter(([, u]) => u.primeiroDepositoPago).length;
+    const totalComissao = arredondarCentavos(banco[idAfiliado]?.comissaoAfiliado || 0);
 
-  await ctx.editMessageText(
-    "📢 Sessão de Afiliado\n\n" +
-    "👥 Total de referidos: " + totalReferidos + "\n\n" +
-    "🔗 Seu link de indicação:\n" +
-    linkAfiliado + "\n\n" +
-    "📄 Propagandas prontas:\n" +
-    "@ptg_ccfuzil_bot divulgar",
-    {
-      reply_markup: tecladoVoltarConta()
-    }
-  );
+    const linkAfiliado = `https://t.me/ptg_ccfuzil_bot?start=${idAfiliado}`;
+
+    await ctx.editMessageText(
+      "📢 Sessão de Afiliado\n\n" +
+      `👥 Total de referidos: ${totalReferidos}\n` +
+      `💵 1º depósito concluído: ${indicadosDepositantes}\n` +
+      `💰 Comissões acumuladas (40%): R$ ${formatarSaldo(totalComissao)}\n\n` +
+      "🔗 Seu link de indicação:\n" +
+      `${linkAfiliado}\n\n` +
+      "📄 Propagandas prontas:\n" +
+      "@ptg_ccfuzil_bot divulgar",
+      {
+        reply_markup: tecladoVoltarConta()
+      }
+    );
 });
 
   // TROCAR PONTOS
