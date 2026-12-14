@@ -225,16 +225,20 @@ export function registerCommands(bot) {
 
   // AFILIADO
 
-  bot.callbackQuery("conta_afiliado", async (ctx) => {
+bot.callbackQuery("conta_afiliado", async (ctx) => {
   await ctx.answerCallbackQuery();
 
   await ctx.editMessageText(
-    "📢 ÁREA DE AFILIADOS\n\n" +
-    "Aqui ficará sua área de indicações.\n\n" +
-    "Você poderá acompanhar suas indicações e consultar as informações do programa.",
+    "📢 Sessão de Afiliado\n\n" +
+    "- Aqui você poderá divulgar sua loja e acompanhar suas indicações.\n\n" +
+    "👥 Referidos: 0\n\n" +
+    "🔗 Link de indicação:\n" +
+    "Link disponível quando o programa de afiliados estiver configurado.\n\n" +
+    "📄 Propagandas prontas:\n" +
+    "Copie e compartilhe seus textos de divulgação para apresentar a loja.\n\n" +
+    "Programa em configuração.",
     {
-      reply_markup: new InlineKeyboard()
-        .text("⬅️ Voltar", "conta")
+      reply_markup: tecladoVoltarConta()
     }
   );
 });
@@ -263,8 +267,6 @@ export function registerCommands(bot) {
       }
     );
   });
-
-  // NOTIFICAÇÕES
 
   // NOTIFICAÇÕES
 
