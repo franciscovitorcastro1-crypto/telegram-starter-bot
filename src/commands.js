@@ -472,7 +472,7 @@ await ctx.answerCallbackQuery();
   .row()
   .text("⬅️ Voltar", "comprar_cc");
 
-    await ctx.editMessageCaption(
+    await ctx.editMessageText(
     "💳 CC Full — Demonstração\n\n" +
     "⚠️ Esta é uma tela demonstrativa, com filtros e resultados fictícios.\n\n" +
     "━━━━━━━━━━━━━━━━━━\n" +
