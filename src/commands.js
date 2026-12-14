@@ -448,8 +448,8 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     `├ ID: ${ctx.from.id}\n` +
     `├ Saldo: R$ ${saldo}\n` +
     `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`,
-      }
-        reply_markup: tecladoComprarCc
+            {
+        reply_markup: tecladoCcFull
       }
     );
   });
