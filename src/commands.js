@@ -134,6 +134,21 @@ async function mostrarConta(ctx) {
 export function registerCommands(bot) {
 
   bot.command("start", async (ctx) => {
+    const codigoIndicacao = ctx.match?.trim();
+    const bancoIndicacoes = await lerBanco();
+
+if (
+  codigoIndicacao &&
+  codigoIndicacao !== String(ctx.from.id) &&
+  bancoIndicacoes[codigoIndicacao]
+) {
+  await atualizarUsuario(ctx.from.id, (usuario) => {
+    if (!usuario.indicadoPor) {
+      usuario.indicadoPor = codigoIndicacao;
+usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
+    }
+  });
+}
     const usuario = await buscarUsuario(ctx.from.id);
 
     const descricao =
@@ -228,18 +243,36 @@ export function registerCommands(bot) {
 bot.callbackQuery("conta_afiliado", async (ctx) => {
   await ctx.answerCallbackQuery();
 
+  const idAfiliado = String(ctx.from.id);
+  const banco = await lerBanco();
+
+  const indicados = Object.entries(banco)
+    .filter(([id, usuario]) =>
+      usuario.indicadoPor === idAfiliado
+    );
+
   const linkAfiliado =
-    "https://t.me/ptg_ccfuzil_bot?start=5571184130";
+    `https://t.me/ptg_ccfuzil_bot?start=${idAfiliado}`;
+
+  const historico = indicados.length
+    ? indicados.map(([id, usuario], index) =>
+        `${index + 1}. ID: ${id}\n` +
+        `📅 Cadastro: ${
+          usuario.dataIndicacao || "Data não registrada"
+        }`
+      ).join("\n\n")
+    : "Nenhum indicado ainda.";
 
   await ctx.editMessageText(
     "📢 Sessão de Afiliado\n\n" +
     "- Ser afiliado é a melhor forma de ganhar saldo de forma gratuita.\n" +
     "- Você ganha 40% de saldo por cada recarga realizada por um usuário que você indicou.\n\n" +
-    "👥 Referidos: 0\n\n" +
+    `👥 Referidos: ${indicados.length}\n\n` +
     "🔗 Link de indicação:\n" +
     linkAfiliado + "\n\n" +
+    "📋 Histórico de indicações:\n" +
+    historico + "\n\n" +
     "📄 Propagandas prontas:\n" +
-    "Só copiar e colar o texto abaixo em qualquer chat que as opções disponíveis irão aparecer via inline pra você escolher, qualquer pessoa que entrar por uma delas será seu referido.\n\n" +
     "@ptg_ccfuzil_bot divulgar",
     {
       reply_markup: tecladoVoltarConta()
