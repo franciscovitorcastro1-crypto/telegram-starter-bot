@@ -386,7 +386,7 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
 
   // PIX MANUAL
     
-  bot.callbackQuery("pix_manual", async (ctx) => {
+    bot.callbackQuery("pix_manual", async (ctx) => {
     await ctx.answerCallbackQuery();
 
     const idUsuario = ctx.from.id;
@@ -432,7 +432,7 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
       );
     }
 
-        let infoComissao = null;
+    let infoComissao = null;
 
     const usuario = await atualizarUsuario(idUsuario, (dados, banco) => {
       const valorLimpo = arredondarCentavos(valor);
@@ -474,6 +474,7 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     }
 
     await ctx.reply(msg);
+  });
 
   // AJUDA GERAL
 
@@ -482,5 +483,5 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
       "Use /start para abrir o menu principal."
     );
   });
-      }
-      
+  }
+                    
