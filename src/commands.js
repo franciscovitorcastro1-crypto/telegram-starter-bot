@@ -18,10 +18,10 @@ export function registerCommands(bot) {
       "⚡ Atendimento e suporte: @tropadoportuga171\n\n" +
       "👇 Escolha uma opção abaixo para começar!";
 
-    await ctx.reply(descricao);
+    await ctx.reply(descricao, { reply_markup: menu });
 
     await ctx.replyWithPhoto(
-      "https://placehold.co/800x800/182333/ffffff.png?text=BOLT+STORE",
+      "https://files.catbox.moe/elvg8q.jpg",
       {
         caption: "⚡ BOLT STORE BOT — Sua central de produtos digitais.",
         reply_markup: menu
