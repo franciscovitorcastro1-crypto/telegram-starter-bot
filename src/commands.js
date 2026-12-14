@@ -444,23 +444,9 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
     .text("⬅️ Voltar", "voltar_inicio");
 
   await ctx.editMessageText(
-    "💳 Comprar Full — Demonstração 💳\n\n" +
-    "⚠️ Leia todas as informações com atenção:\n\n" +
-    "━━━━━━━━━━━━━━━━━━\n" +
-    "♻️ SUPORTE — LEIA COM ATENÇÃO ⚠️\n\n" +
-    "⏱️ Prazo para solicitar atendimento: até 10 minutos após a demonstração.\n" +
-    "📤 Para solicitar atendimento, encaminhe sua dúvida diretamente para o suporte:\n" +
-    "↳ @tropadoportuga171\n\n" +
-    "⚠️ OBSERVAÇÃO IMPORTANTE: Esta demonstração utiliza informações fictícias. Nenhum cartão ou dado de titular real é disponibilizado.\n\n" +
-    "⚠️ Após o prazo de atendimento, novas solicitações poderão não ser aceitas.\n\n" +
-    "🛠 SUPORTE\n" +
-    "↳ @tropadoportuga171\n" +
-    "━━━━━━━━━━━━━━━━━━\n\n" +
-    "- Escolha abaixo uma opção para visualizar a demonstração.\n\n" +
-    "🏦 Carteira:\n" +
-    `├ ID: ${ctx.from.id}\n` +
-    `├ Saldo: R$ ${saldo}\n` +
-    `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`,
+    "💳 Comprar CC\n\n" +
+"Status do Checker: ✅\n\n" +
+"- Escolha abaixo o produto que deseja comprar."
     {
       reply_markup: tecladoComprarCc
     }
