@@ -197,21 +197,6 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
     });
   });
 
-  // CATÁLOGO DE DEMONSTRAÇÃO
-
-  bot.callbackQuery("comprar_cc", async (ctx) => {
-    await ctx.answerCallbackQuery();
-
-    await ctx.editMessageText(
-      "🛍️ CATÁLOGO DE DEMONSTRAÇÃO\n\n" +
-      "Esta área serve para testar a navegação e o sistema de pontos.\n\n" +
-      "Nenhuma compra ou pagamento real será realizado.",
-      {
-        reply_markup: tecladoVoltarConta()
-      }
-    );
-  });
-
   // TESTE DE PONTOS
 
   bot.callbackQuery("registrar_compra_teste", async (ctx) => {
