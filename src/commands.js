@@ -497,21 +497,31 @@ await ctx.answerCallbackQuery();
   .row()
   .text("⬅️ Voltar", "comprar_cc");
 
-    await ctx.editMessageText(
-    "💳 CC Full — Demonstração\n\n" +
-    "⚠️ Esta é uma tela demonstrativa, com filtros e resultados fictícios.\n\n" +
-    "━━━━━━━━━━━━━━━━━━\n" +
-    "Escolha uma opção abaixo para visualizar a demonstração.\n" +
-    "━━━━━━━━━━━━━━━━━━\n\n" +
-    "🏦 Carteira:\n" +
-    `├ ID: ${ctx.from.id}\n` +
-    `├ Saldo: R$ ${saldo}\n` +
-    `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`,
-    {
+    
+await ctx.editMessageText(
+  "💳 CC Full — Demonstração 💳\n\n" +
+  "⚠️ Leia todas as informações com atenção:\n\n" +
+  "━━━━━━━━━━━━━━━━━━\n" +
+  "♻️ SUPORTE — LEIA COM ATENÇÃO ⚠️\n\n" +
+  "⏱️ Prazo para solicitar atendimento: até 10 minutos após a demonstração.\n" +
+  "📤 Para solicitar atendimento, encaminhe sua dúvida diretamente para o suporte:\n" +
+  "↳ @tropadoportuga171\n\n" +
+  "⚠️ OBSERVAÇÃO IMPORTANTE: Esta demonstração utiliza informações fictícias. Nenhum cartão ou dado de titular real é disponibilizado.\n\n" +
+  "⚠️ Após o prazo de atendimento, novas solicitações poderão não ser aceitas.\n\n" +
+  "🛠 SUPORTE\n" +
+  "↳ @tropadoportuga171\n" +
+  "━━━━━━━━━━━━━━━━━━\n\n" +
+  "- Escolha abaixo uma opção para visualizar a demonstração.\n\n" +
+  "🏦 Carteira:\n" +
+  `├ ID: ${ctx.from.id}\n` +
+  `├ Saldo: R$ ${saldo}\n` +
+  `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`,
+      {
       reply_markup: tecladoCcFull
     }
   );
 });
+  
 
   bot.callbackQuery("cc_simples", async (ctx) => {
     await ctx.answerCallbackQuery();
