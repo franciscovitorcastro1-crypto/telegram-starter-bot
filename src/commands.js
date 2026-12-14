@@ -420,18 +420,31 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
   });
 
   // COMPRAR CC
-  bot.callbackQuery("comprar_cc", async (ctx) => {
-    await ctx.answerCallbackQuery();
+  
+bot.callbackQuery("comprar_cc", async (ctx) => {
+  await ctx.answerCallbackQuery();
 
-    const tecladoComprarCc = new InlineKeyboard()
-      .text("💳 CC", "cc_simples")
-      .row()
-      .text("🪪 CC Full", "cc_full")
-      .row()
-      .text("⬅️ Voltar", "voltar_inicio");
+  const usuario = await buscarUsuario(ctx.from.id).catch(() => null);
 
-        await ctx.editMessageText(
-          "💳 Comprar Full — Demonstração 💳\n\n" +
+  const saldo = Number(usuario?.saldo ?? 0)
+    .toFixed(2)
+    .replace(".", ",");
+
+  const pontos = Number(usuario?.pontos ?? 0);
+
+  const valorPontos = (pontos * 0.1)
+    .toFixed(2)
+    .replace(".", ",");
+
+  const tecladoComprarCc = new InlineKeyboard()
+    .text("💳 CC", "cc_simples")
+    .row()
+    .text("🪪 CC Full", "cc_full")
+    .row()
+    .text("⬅️ Voltar", "voltar_inicio");
+
+  await ctx.editMessageText(
+    "💳 Comprar Full — Demonstração 💳\n\n" +
     "⚠️ Leia todas as informações com atenção:\n\n" +
     "━━━━━━━━━━━━━━━━━━\n" +
     "♻️ SUPORTE — LEIA COM ATENÇÃO ⚠️\n\n" +
@@ -448,11 +461,11 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     `├ ID: ${ctx.from.id}\n` +
     `├ Saldo: R$ ${saldo}\n` +
     `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`,
-            {
-        reply_markup: tecladoCcFull
-      }
-    );
-  });
+    {
+      reply_markup: tecladoComprarCc
+    }
+  );
+});
   
 bot.callbackQuery("cc_full", async (ctx) => {
   console.log("ENTROU NO CALLBACK CC FULL");
