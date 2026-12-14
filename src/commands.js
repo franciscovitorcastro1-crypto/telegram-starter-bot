@@ -468,16 +468,16 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       .toFixed(2)
       .replace(".", ",");
 
-    const tecladoCcFull = new InlineKeyboard()
+        const tecladoCcFull = new InlineKeyboard()
       .text("💳 Unitária", "cc_full_unitaria")
       .row()
-      .switchInlineQueryCurrentChat("🏦 Pesquisar banco", "search_full bank ")
-      .switchInlineQueryCurrentChat("🔐 Pesquisar BIN", "search_full bin ")
+      .text("🏦 Pesquisar banco", "cc_full_banco")
+      .text("🔐 Pesquisar BIN", "cc_full_bin")
       .row()
-      .switchInlineQueryCurrentChat("🏳️ Pesquisar bandeira", "search_full vendor ")
-      .switchInlineQueryCurrentChat("🔰 Pesquisar level", "search_full level ")
+      .text("🏳️ Pesquisar bandeira", "cc_full_bandeira")
+      .text("🔰 Pesquisar level", "cc_full_level")
       .row()
-      .switchInlineQueryCurrentChat("🌎 Pesquisar país", "search_full country ")
+      .text("🌎 Pesquisar país", "cc_full_pais")
       .row()
       .text("⬅️ Voltar", "comprar_cc");
 
