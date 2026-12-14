@@ -433,6 +433,52 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
       }
     );
   });
+
+  // COMPRAR CC
+  bot.callbackQuery("comprar_cc", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    const tecladoComprarCc = new InlineKeyboard()
+      .text("💳 CC", "cc_simples")
+      .row()
+      .text("🪪 CC Full", "cc_full")
+      .row()
+      .text("⬅️ Voltar", "voltar_inicio");
+
+    await ctx.editMessageText(
+      "🪪 Comprar CC\n\n" +
+      "- Escolha abaixo o produto que deseja comprar.",
+      {
+        reply_markup: tecladoComprarCc
+      }
+    );
+  });
+
+  bot.callbackQuery("cc_simples", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "💳 CC\n\n" +
+      "Opção de demonstração selecionada.",
+      {
+        reply_markup: new InlineKeyboard()
+          .text("⬅️ Voltar", "comprar_cc")
+      }
+    );
+  });
+
+  bot.callbackQuery("cc_full", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "🪪 CC Full\n\n" +
+      "Opção de demonstração selecionada.",
+      {
+        reply_markup: new InlineKeyboard()
+          .text("⬅️ Voltar", "comprar_cc")
+      }
+    );
+  });
   
   // COMANDO EXCLUSIVO DO DONO
 
