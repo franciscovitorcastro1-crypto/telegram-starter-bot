@@ -453,24 +453,24 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   );
 });
   
-bot.callbackQuery("cc_full", async (ctx) => {
-  console.log("ENTROU NO CALLBACK CC FULL");
+  bot.callbackQuery("cc_full", async (ctx) => {
+    console.log("ENTROU NO CALLBACK CC FULL");
 
-await ctx.answerCallbackQuery();
+    await ctx.answerCallbackQuery();
 
-  const usuario = await buscarUsuario(ctx.from.id).catch(() => null);
+    const usuario = await buscarUsuario(ctx.from.id).catch(() => null);
 
-  const saldo = Number(usuario?.saldo ?? 0)
-    .toFixed(2)
-    .replace(".", ",");
+    const saldo = Number(usuario?.saldo ?? 0)
+      .toFixed(2)
+      .replace(".", ",");
 
-  const pontos = Number(usuario?.pontos ?? 0);
+    const pontos = Number(usuario?.pontos ?? 0);
 
-  const valorPontos = (pontos * 0.1)
-    .toFixed(2)
-    .replace(".", ",");
-  
-            const tecladoCcFull = new InlineKeyboard()
+    const valorPontos = (pontos * 0.1)
+      .toFixed(2)
+      .replace(".", ",");
+
+    const tecladoCcFull = new InlineKeyboard()
       .text("💳 Unitária", "cc_full_unitaria")
       .row()
       .text("🏦 Pesquisar banco", "cc_full_banco")
@@ -483,30 +483,34 @@ await ctx.answerCallbackQuery();
       .row()
       .text("⬅️ Voltar", "comprar_cc");
 
-    
-await ctx.editMessageText(
-  "💳 Comprar Full (Com dados do titular) 💳\n\n" +
-  "⚠️ Compre apenas se você estiver de acordo com as regras:\n\n" +
-  "━━━━━━━━━━━━━━━━━━\n" +
-  "♻️ TROCAS — LEIA COM ATENÇÃO ⚠️\n\n" +
-  "⏱️ Prazo para solicitar atendimento: até 10 minutos após a compra da cc.\n" +
-  "📤 Para solicitar troca, ENCAMINHE a CC diretamente para o suporte:\n" +
-  "↳ @tropadoportuga171\n\n" +
-  "⚠️ OBSERVAÇÃO IMPORTANTE: A garantia de saldo permite solicitar troca somente nos primeiros 5 minutos após a compra do cartão, Depois desse prazo, permanece apenas a garantia de LIVE, válida até completar 10 minutos após a compra da cc..\n\n" +
-  "⚠️ Após o prazo estabelecido, NÃO HÁ TROCA. 🚫 Fora do prazo, não será aceito nenhuma solicitação..\n\n" +
-  "🛠 SUPORTE\n" +
-  "↳ @tropadoportuga171\n" +
-  "━━━━━━━━━━━━━━━━━━\n\n" +
-  "- Escolha abaixo o produto que deseja comprar..\n\n" +
-  "🏦 Carteira:\n" +
-  `├ ID: ${ctx.from.id}\n` +
-  `├ Saldo: R$ ${saldo}\n` +
-  `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`,
+    await ctx.editMessageText(
+      "💳 Comprar Full (Com dados do titular) 💳\n\n" +
+      "⚠️ Compre apenas se você estiver de acordo com as regras:\n\n" +
+      "━━━━━━━━━━━━━━━━━━\n" +
+      "♻️ TROCAS — LEIA COM ATENÇÃO ⚠️\n\n" +
+      "⏱️ Prazo para solicitar atendimento: até 10 minutos após a compra da cc.\n" +
+      "📤 Para solicitar troca, ENCAMINHE a CC diretamente para o suporte:\n" +
+      "↳ @tropadoportuga171\n\n" +
+      "⚠️ OBSERVAÇÃO IMPORTANTE: A garantia de saldo permite solicitar troca somente nos primeiros 5 minutos após a compra do cartão, Depois desse prazo, permanece apenas a garantia de LIVE, válida até completar 10 minutos após a compra da cc..\n\n" +
+      "⚠️ Após o prazo estabelecido, NÃO HÁ TROCA. 🚫 Fora do prazo, não será aceito nenhuma solicitação..\n\n" +
+      "🛠 SUPORTE\n" +
+      "↳ @tropadoportuga171\n" +
+      "━━━━━━━━━━━━━━━━━━\n\n" +
+      "- Escolha abaixo o produto que deseja comprar..\n\n" +
+      "🏦 Carteira:\n" +
+      `├ ID: ${ctx.from.id}\n` +
+      `├ Saldo: R$ ${saldo}\n` +
+      `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})\n\n` +
+      "Banco @ptg_ccfuzil_bot search_full bank\n" +
+      "bin @ptg_ccfuzil_bot search_full bin\n" +
+      "bandeira @ptg_ccfuzil_bot search_full vendor\n" +
+      "level @ptg_ccfuzil_bot search_full level\n" +
+      "países @ptg_ccfuzil_bot search_full country",
       {
-      reply_markup: tecladoCcFull
-    }
-  );
-});
+        reply_markup: tecladoCcFull
+      }
+    );
+  });
   
 
   bot.callbackQuery("cc_simples", async (ctx) => {
