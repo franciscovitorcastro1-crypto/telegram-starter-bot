@@ -446,7 +446,7 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   await ctx.editMessageText(
     "💳 Comprar CC\n\n" +
 "Status do Checker: ✅\n\n" +
-"- Escolha abaixo o produto que deseja comprar."
+"- Escolha abaixo o produto que deseja comprar.",
     {
       reply_markup: tecladoComprarCc
     }
