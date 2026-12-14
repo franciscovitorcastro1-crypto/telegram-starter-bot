@@ -61,7 +61,7 @@ function formatarSaldo(valor) {
 
 function menuPrincipal() {
   return new InlineKeyboard()
-    .text("💳 Catálogo de gift cards", "comprar_cc")
+    .text("💳 Comprar CC", "comprar_cc")
     .row()
     .text("👤 Minha conta", "conta")
     .text("💰 Adicionar saldo", "saldo")
