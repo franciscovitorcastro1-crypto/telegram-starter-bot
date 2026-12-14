@@ -441,9 +441,9 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
 
   
 bot.callbackQuery("cc_full", async (ctx) => {
-  await ctx.answerCallbackQuery();
+  console.log("ENTROU NO CALLBACK CC FULL");
 
-  console.log("CC FULL CLICADO");
+await ctx.answerCallbackQuery();
 
   const usuario = await buscarUsuario(ctx.from.id).catch(() => null);
 
