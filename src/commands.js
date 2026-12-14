@@ -453,9 +453,7 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   );
 });
   
-  bot.callbackQuery("cc_full", async (ctx) => {
-    console.log("ENTROU NO CALLBACK CC FULL");
-
+    bot.callbackQuery("cc_full", async (ctx) => {
     await ctx.answerCallbackQuery();
 
     const usuario = await buscarUsuario(ctx.from.id).catch(() => null);
@@ -470,7 +468,7 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       .toFixed(2)
       .replace(".", ",");
 
-            const tecladoCcFull = new InlineKeyboard()
+    const tecladoCcFull = new InlineKeyboard()
       .text("💳 Unitária", "cc_full_unitaria")
       .row()
       .text("🏦 Pesquisar banco", "cc_full_banco")
@@ -500,7 +498,7 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       "🏦 Carteira:\n" +
       `├ ID: ${ctx.from.id}\n` +
       `├ Saldo: R$ ${saldo}\n` +
-      `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})\n\n` +
+      `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`,
       {
         reply_markup: tecladoCcFull
       }
