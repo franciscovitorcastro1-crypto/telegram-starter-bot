@@ -485,7 +485,7 @@ await ctx.answerCallbackQuery();
 
     
 await ctx.editMessageText(
-  "💳 CC Full — Demonstração 💳\n\n" +
+  "💳 CC Full 💳\n\n" +
   "⚠️ Leia todas as informações com atenção:\n\n" +
   "━━━━━━━━━━━━━━━━━━\n" +
   "♻️ SUPORTE — LEIA COM ATENÇÃO ⚠️\n\n" +
