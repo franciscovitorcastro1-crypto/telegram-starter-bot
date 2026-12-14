@@ -378,15 +378,48 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
       );
     }
 
-    const usuario = await atualizarUsuario(idUsuario, (dados) => {
-      dados.saldo += valor;
+        let infoComissao = null;
+
+    const usuario = await atualizarUsuario(idUsuario, (dados, banco) => {
+      const valorLimpo = arredondarCentavos(valor);
+      dados.saldo = arredondarCentavos((dados.saldo || 0) + valorLimpo);
+
+      if (dados.indicadoPor && !dados.primeiroDepositoPago) {
+        const idAfiliado = String(dados.indicadoPor);
+        if (idAfiliado !== String(idUsuario)) {
+          if (!banco[idAfiliado]) {
+            banco[idAfiliado] = { saldo: 0, pontos: 0, comissaoAfiliado: 0 };
+          }
+
+          const comissao = arredondarCentavos(valorLimpo * PORCENTAGEM_COMISSAO);
+          dados.primeiroDepositoPago = true;
+          dados.valorPrimeiroDeposito = valorLimpo;
+          dados.comissaoGerada = arredondarCentavos((dados.comissaoGerada || 0) + comissao);
+
+          banco[idAfiliado].comissaoAfiliado = arredondarCentavos(
+            (banco[idAfiliado].comissaoAfiliado || 0) + comissao
+          );
+          banco[idAfiliado].saldo = arredondarCentavos(
+            (banco[idAfiliado].saldo || 0) + comissao
+          );
+
+          infoComissao = { idAfiliado, comissao };
+        }
+      }
     });
 
-    await ctx.reply(
+    let msg =
       "✅ SALDO DE DEMONSTRAÇÃO ATUALIZADO!\n\n" +
       `🆔 Usuário: ${idUsuario}\n` +
-      `💰 Novo saldo: R$ ${formatarSaldo(usuario.saldo)}`
-    );
+      `💰 Novo saldo: R$ ${formatarSaldo(usuario.saldo)}`;
+
+    if (infoComissao) {
+      msg +=
+        `\n\n💸 Comissão de 40% (1º depósito) para o afiliado ` +
+        `${infoComissao.idAfiliado}: +R$ ${formatarSaldo(infoComissao.comissao)}`;
+    }
+
+    await ctx.reply(msg);
   });
 
   // AJUDA GERAL
