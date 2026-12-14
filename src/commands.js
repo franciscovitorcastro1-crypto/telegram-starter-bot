@@ -37,7 +37,7 @@ function atualizarUsuario(id, alteracao) {
       banco[id] = { saldo: 0, pontos: 0 };
     }
 
-    alteracao(banco[id]);
+    alteracao(banco[id], banco);
 
     await writeFile(
       arquivoBanco,
