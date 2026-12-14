@@ -474,7 +474,6 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     }
 
     await ctx.reply(msg);
-  });
 
   // AJUDA GERAL
 
