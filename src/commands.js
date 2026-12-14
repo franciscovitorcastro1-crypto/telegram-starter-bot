@@ -228,15 +228,19 @@ export function registerCommands(bot) {
 bot.callbackQuery("conta_afiliado", async (ctx) => {
   await ctx.answerCallbackQuery();
 
+  const linkAfiliado =
+    "https://t.me/ptg_ccfuzil_bot?start=5571184130";
+
   await ctx.editMessageText(
     "📢 Sessão de Afiliado\n\n" +
-    "- Aqui você poderá divulgar sua loja e acompanhar suas indicações.\n\n" +
+    "- Ser afiliado é a melhor forma de ganhar saldo de forma gratuita.\n" +
+    "- Você ganha 40% de saldo por cada recarga realizada por um usuário que você indicou.\n\n" +
     "👥 Referidos: 0\n\n" +
     "🔗 Link de indicação:\n" +
-    "Link disponível quando o programa de afiliados estiver configurado.\n\n" +
+    linkAfiliado + "\n\n" +
     "📄 Propagandas prontas:\n" +
-    "Copie e compartilhe seus textos de divulgação para apresentar a loja.\n\n" +
-    "Programa em configuração.",
+    "Só copiar e colar o texto abaixo em qualquer chat que as opções disponíveis irão aparecer via inline pra você escolher, qualquer pessoa que entrar por uma delas será seu referido.\n\n" +
+    "@ptg_ccfuzil_bot divulgar",
     {
       reply_markup: tecladoVoltarConta()
     }
