@@ -448,6 +448,7 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
         reply_markup: tecladoComprarCc
       }
     );
+  });
   
 bot.callbackQuery("cc_full", async (ctx) => {
   console.log("ENTROU NO CALLBACK CC FULL");
