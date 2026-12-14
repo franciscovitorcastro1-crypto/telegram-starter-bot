@@ -344,14 +344,10 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     }
   );
 });
-
+    
+  
   // ADICIONAR SALDO
 
-  bot.callbackQuery("saldo", async (ctx) => {
-    await ctx.answerCallbackQuery();
-    
-  // ADICIONAR SALDO
-    
   bot.callbackQuery("saldo", async (ctx) => {
     await ctx.answerCallbackQuery();
 
