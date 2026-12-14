@@ -439,6 +439,32 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     );
   });
 
+  bot.callbackQuery("cc_full", async (ctx) => {
+  await ctx.answerCallbackQuery();
+
+  const usuario = await buscarUsuario(ctx.from.id);
+  const saldo = Number(usuario.saldo ?? 0).toFixed(2);
+  const pontos = Number(usuario.pontos ?? 0);
+  const valorPontos = (pontos * 0.1).toFixed(2);
+
+  const tecladoCcFull = new InlineKeyboard()
+    .text("💳 Unitária", "cc_full_unitaria")
+    .row()
+    .text("⬅️ Voltar", "comprar_cc");
+
+  await ctx.editMessageText(
+    "💳 CC Full\n\n" +
+    "Escolha abaixo o produto que deseja comprar.\n\n" +
+    "🏛️ Carteira:\n" +
+    `├ ID: ${ctx.from.id}\n` +
+    `├ Saldo: R$ ${saldo}\n` +
+    `└ Pontos: ${pontos} (~R$${valorPontos})`,
+    {
+      reply_markup: tecladoCcFull
+    }
+  );
+});
+
   bot.callbackQuery("cc_simples", async (ctx) => {
     await ctx.answerCallbackQuery();
 
@@ -452,7 +478,7 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     );
   });
 
-         const usuario = await buscarUsuario(ctx.from.id).catch(() => null);
+         
     const saldo = Number(usuario?.saldo ?? 0).toFixed(2);
     const pontos = Number(usuario?.pontos ?? 0);
     const valorPontos = (pontos * 0.1).toFixed(2);
