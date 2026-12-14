@@ -48,7 +48,22 @@ export function registerCommands(bot) {
     );
   });
 
-  bot.command("help", (ctx) => {
-    return ctx.reply("Use /start para abrir o menu da Bolt Store.");
-  });
-}
+  
+bot.command("start", async (ctx) => {
+  const descricao =
+    "👋 SEJA MUITO BEM-VINDO(A)!\n\n" +
+    "🚀 Estamos felizes em receber você!\n\n" +
+    "🛍️ Explore nosso catálogo de produtos digitais.\n\n" +
+    "👤 Consulte sua conta e acompanhe seu saldo.\n\n" +
+    "⚡ Atendimento e suporte: @tropadoportuga171\n\n" +
+    "👇 Escolha uma opção abaixo para começar!";
+
+  await ctx.replyWithPhoto(
+    "https://files.catbox.moe/elvg8q.jpg",
+    {
+      caption: descricao,
+      reply_markup: menu
+    }
+  );
+});
+  
