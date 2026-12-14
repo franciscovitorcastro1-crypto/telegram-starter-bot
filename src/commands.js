@@ -2,17 +2,17 @@
 import { InlineKeyboard } from "grammy";
 
 export function registerCommands(bot) {
+  const imagem = "https://files.catbox.moe/elvg8q.jpg";
+
   const menu = new InlineKeyboard()
-    .text("🛍️ Ver produtos", "produtos")
-    .text("👤 Minha conta", "conta")
+    .text("💳 Comprar CC", "comprar_cc")
     .row()
+    .text("👤 Minha conta", "conta")
     .text("💰 Adicionar saldo", "saldo")
     .row()
     .url("👑 Dono", "https://t.me/tropadoportuga171");
 
   bot.command("start", async (ctx) => {
-    const imagem = "https://files.catbox.moe/elvg8q.jpg";
-
     const descricao =
       "👋 SEJA MUITO BEM-VINDO(A)!\n\n" +
       "🚀 Estamos felizes em receber você!\n\n" +
@@ -31,10 +31,10 @@ export function registerCommands(bot) {
     });
   });
 
-  bot.callbackQuery("produtos", async (ctx) => {
+  bot.callbackQuery("comprar_cc", async (ctx) => {
     await ctx.answerCallbackQuery();
     await ctx.reply(
-      "🛍️ CATÁLOGO\n\nNenhum produto cadastrado ainda."
+      "💳 CATÁLOGO DE DEMONSTRAÇÃO\n\nEsta área está em modo de teste. Nenhuma compra ou transação financeira é realizada."
     );
   });
 
@@ -48,7 +48,7 @@ export function registerCommands(bot) {
   bot.callbackQuery("saldo", async (ctx) => {
     await ctx.answerCallbackQuery();
     await ctx.reply(
-      "💰 ADICIONAR SALDO\n\nPara consultar as opções de pagamento, fale com @tropadopor­tuga171."
+      "💰 ADICIONAR SALDO\n\nÁrea de demonstração. Consulte o responsável pelo projeto."
     );
   });
 
