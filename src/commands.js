@@ -243,38 +243,24 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
 
   // AFILIADO
 
-bot.callbackQuery("conta_afiliado", async (ctx) => {
+  bot.callbackQuery("conta_afiliado", async (ctx) => {
   await ctx.answerCallbackQuery();
 
   const idAfiliado = String(ctx.from.id);
   const banco = await lerBanco();
 
-  const indicados = Object.entries(banco)
-    .filter(([id, usuario]) =>
-      usuario.indicadoPor === idAfiliado
-    );
+  const totalReferidos = Object.values(banco)
+    .filter(usuario => usuario.indicadoPor === idAfiliado)
+    .length;
 
   const linkAfiliado =
     `https://t.me/ptg_ccfuzil_bot?start=${idAfiliado}`;
 
-  const historico = indicados.length
-    ? indicados.map(([id, usuario], index) =>
-        `${index + 1}. ID: ${id}\n` +
-        `📅 Cadastro: ${
-          usuario.dataIndicacao || "Data não registrada"
-        }`
-      ).join("\n\n")
-    : "Nenhum indicado ainda.";
-
   await ctx.editMessageText(
     "📢 Sessão de Afiliado\n\n" +
-    "- Ser afiliado é a melhor forma de ganhar saldo de forma gratuita.\n" +
-    "- Você ganha 40% de saldo por cada recarga realizada por um usuário que você indicou.\n\n" +
-    `👥 Referidos: ${indicados.length}\n\n` +
-    "🔗 Link de indicação:\n" +
+    "👥 Total de referidos: " + totalReferidos + "\n\n" +
+    "🔗 Seu link de indicação:\n" +
     linkAfiliado + "\n\n" +
-    "📋 Histórico de indicações:\n" +
-    historico + "\n\n" +
     "📄 Propagandas prontas:\n" +
     "@ptg_ccfuzil_bot divulgar",
     {
