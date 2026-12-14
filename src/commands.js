@@ -501,12 +501,6 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       `├ ID: ${ctx.from.id}\n` +
       `├ Saldo: R$ ${saldo}\n` +
       `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})\n\n` +
-      "Banco @ptg_ccfuzil_bot search_full bank\n" +
-      "bin @ptg_ccfuzil_bot search_full bin\n" +
-      "bandeira @ptg_ccfuzil_bot search_full vendor\n" +
-      "level @ptg_ccfuzil_bot search_full level\n" +
-      "países @ptg_ccfuzil_bot search_full country",
-      {
         reply_markup: tecladoCcFull
       }
     );
