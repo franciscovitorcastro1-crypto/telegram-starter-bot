@@ -439,26 +439,60 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     );
   });
 
-  bot.callbackQuery("cc_full", async (ctx) => {
+  
+bot.callbackQuery("cc_full", async (ctx) => {
   await ctx.answerCallbackQuery();
 
-  const usuario = await buscarUsuario(ctx.from.id);
-  const saldo = Number(usuario.saldo ?? 0).toFixed(2);
-  const pontos = Number(usuario.pontos ?? 0);
-  const valorPontos = (pontos * 0.1).toFixed(2);
+  const usuario = await buscarUsuario(ctx.from.id).catch(() => null);
+
+  const saldo = Number(usuario?.saldo ?? 0)
+    .toFixed(2)
+    .replace(".", ",");
+
+  const pontos = Number(usuario?.pontos ?? 0);
+
+  const valorPontos = (pontos * 0.1)
+    .toFixed(2)
+    .replace(".", ",");
 
   const tecladoCcFull = new InlineKeyboard()
     .text("💳 Unitária", "cc_full_unitaria")
     .row()
+    .switchInlineQueryCurrentChat(
+      "🏛️ Pesquisar banco",
+      "search_full bank "
+    )
+    .switchInlineQueryCurrentChat(
+      "💳 Pesquisar BIN",
+      "search_full bin "
+    )
+    .row()
+    .switchInlineQueryCurrentChat(
+      "🏷️ Pesquisar bandeira",
+      "search_full vendor "
+    )
+    .switchInlineQueryCurrentChat(
+      "⭐ Pesquisar nível",
+      "search_full level "
+    )
+    .row()
+    .switchInlineQueryCurrentChat(
+      "🌎 Pesquisar país",
+      "search_full country "
+    )
+    .row()
     .text("⬅️ Voltar", "comprar_cc");
 
   await ctx.editMessageText(
-    "💳 CC Full\n\n" +
-    "Escolha abaixo o produto que deseja comprar.\n\n" +
-    "🏛️ Carteira:\n" +
+    "💳 CC Full — Demonstração\n\n" +
+    "⚠️ Esta é uma tela demonstrativa, com filtros e resultados fictícios.\n\n" +
+    "━━━━━━━━━━━━━━━━━━\n" +
+    "Escolha uma opção abaixo para visualizar a demonstração.\n" +
+    "━━━━━━━━━━━━━━━━━━\n\n" +
+    "🏦 Carteira:\n" +
     `├ ID: ${ctx.from.id}\n` +
     `├ Saldo: R$ ${saldo}\n` +
-    `└ Pontos: ${pontos} (~R$${valorPontos})`,
+    `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`,
     {
       reply_markup: tecladoCcFull
     }
