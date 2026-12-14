@@ -94,6 +94,16 @@ function tecladoVoltarConta() {
     .text("⬅️ Voltar", "conta");
 }
 
+function tecladoNotificacoes(ligado) {
+  return new InlineKeyboard()
+    .text(
+      ligado ? "🔕 Desligar notificações" : "🔔 Ligar notificações",
+      "alternar_notificacoes"
+    )
+    .row()
+    .text("⬅️ Voltar", "conta");
+}
+  
 async function mostrarInicio(ctx) {
   const usuario = await buscarUsuario(ctx.from.id);
 
