@@ -1,24 +1,54 @@
-// Your bot's behaviour. Add commands here; grammY's docs (grammy.dev) cover
-// keyboards, sessions, files, inline queries and everything else.
 
-import { InlineKeyboard } from "grammy"
+import { InlineKeyboard } from "grammy";
 
 export function registerCommands(bot) {
-  bot.command("start", (ctx) =>
-    ctx.reply(`Hi ${ctx.from?.first_name ?? "there"}. I am alive and hosted on FadeHost. Send /help to see what I can do.`, {
-      reply_markup: new InlineKeyboard().text("Ping me", "ping"),
-    }),
-  )
+  const menu = new InlineKeyboard()
+    .text("🛍️ Ver produtos", "produtos")
+    .text("👤 Minha conta", "conta")
+    .row()
+    .text("💰 Adicionar saldo", "saldo")
+    .url("👑 Dono", "https://t.me/tropadoportuga171");
 
-  bot.command("help", (ctx) =>
-    ctx.reply(["Commands:", "/start  say hello", "/help   this list", "/ping   check I am awake", "/id     show chat and user ids", "", "Send me any text and I echo it back."].join("\n")),
-  )
+  bot.command("start", async (ctx) => {
+    const descricao =
+      "💳 BEM-VINDO À BOLT STORE!\n\n" +
+      "🚀 Seja bem-vindo à nossa plataforma!\n\n" +
+      "🛍️ Explore nosso catálogo de produtos digitais.\n\n" +
+      "👤 Consulte sua conta e acompanhe seu saldo.\n\n" +
+      "⚡ Atendimento e suporte: @tropadoportuga171\n\n" +
+      "👇 Escolha uma opção abaixo para começar!";
 
-  bot.command("ping", (ctx) => ctx.reply("pong"))
+    await ctx.reply(descricao);
 
-  bot.command("id", (ctx) => ctx.reply(`Chat id: ${ctx.chat.id}\nYour id: ${ctx.from?.id ?? "unknown"}`))
+    await ctx.replyWithPhoto(
+      "https://placehold.co/800x800/182333/ffffff.png?text=BOLT+STORE",
+      {
+        caption: "⚡ BOLT STORE BOT — Sua central de produtos digitais.",
+        reply_markup: menu
+      }
+    );
+  });
 
-  bot.callbackQuery("ping", (ctx) => ctx.answerCallbackQuery({ text: "pong" }))
+  bot.callbackQuery("produtos", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await ctx.reply("🛍️ CATÁLOGO\n\nNenhum produto cadastrado ainda.");
+  });
 
-  bot.on("message:text", (ctx) => ctx.reply(ctx.message.text))
+  bot.callbackQuery("conta", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await ctx.reply(
+      `👤 MINHA CONTA\n\n🆔 ID: ${ctx.from.id}\n💰 Saldo: R$ 0,00\n⭐ Pontos: 0`
+    );
+  });
+
+  bot.callbackQuery("saldo", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await ctx.reply(
+      "💰 ADICIONAR SALDO\n\nPara consultar as opções de pagamento, fale com @tropadoportuga171."
+    );
+  });
+
+  bot.command("help", (ctx) => {
+    return ctx.reply("Use /start para abrir o menu da Bolt Store.");
+  });
 }
