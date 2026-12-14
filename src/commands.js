@@ -470,10 +470,10 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       .toFixed(2)
       .replace(".", ",");
 
-    const tecladoCcFull = new InlineKeyboard()
+        const tecladoCcFull = new InlineKeyboard()
       .text("💳 Unitária", "cc_full_unitaria")
       .row()
-      .text("🏦 Pesquisar banco", "cc_full_banco")
+      .switchInlineQueryCurrentChat("🏦 Pesquisar banco", "search_full bank ")
       .text("🔐 Pesquisar BIN", "cc_full_bin")
       .row()
       .text("🏳️ Pesquisar bandeira", "cc_full_bandeira")
