@@ -37,14 +37,27 @@ export function registerCommands(bot) {
       "💳 CATÁLOGO DE DEMONSTRAÇÃO\n\nEsta área está em modo de teste. Nenhuma compra ou transação financeira é realizada."
     );
   });
+  
+bot.callbackQuery("conta", async (ctx) => {
+  await ctx.answerCallbackQuery();
 
-  bot.callbackQuery("conta", async (ctx) => {
-    await ctx.answerCallbackQuery();
-    await ctx.reply(
-      `👤 MINHA CONTA\n\n🆔 ID: ${ctx.from.id}\n💰 Saldo: R$ 0,00\n⭐ Pontos: 0`
-    );
-  });
+  const pontos = 0;
+  const minimoResgate = 20;
 
+  await ctx.reply(
+    `👤 MINHA CONTA
+
+🆔 ID: ${ctx.from.id}
+💳 Carteira: Minha carteira
+💰 Saldo: R$ 0,00
+💎 Pontos: ${pontos}
+
+${pontos >= minimoResgate
+  ? "✅ Você já pode solicitar o resgate dos pontos!"
+  : `🔒 Faltam ${minimoResgate - pontos} pontos para liberar o resgate.`}`
+  );
+});
+  
   bot.callbackQuery("saldo", async (ctx) => {
     await ctx.answerCallbackQuery();
     await ctx.reply(
