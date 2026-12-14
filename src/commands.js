@@ -498,6 +498,78 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     );
   });
 
+  bot.callbackQuery("cc_full_unitaria", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "💳 Unitária (CC Full)\n\n" +
+      "Opção de demonstração selecionada.",
+      {
+        reply_markup: new InlineKeyboard().text("⬅️ Voltar", "cc_full")
+      }
+    );
+  });
+
+  bot.callbackQuery("cc_full_banco", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "🏦 Pesquisar banco\n\n" +
+      "Pesquisa por banco em modo de demonstração.",
+      {
+        reply_markup: new InlineKeyboard().text("⬅️ Voltar", "cc_full")
+      }
+    );
+  });
+
+  bot.callbackQuery("cc_full_bin", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "🔐 Pesquisar bin\n\n" +
+      "Pesquisa por BIN em modo de demonstração.",
+      {
+        reply_markup: new InlineKeyboard().text("⬅️ Voltar", "cc_full")
+      }
+    );
+  });
+
+  bot.callbackQuery("cc_full_bandeira", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "🏳️ Pesquisa bandeira\n\n" +
+      "Pesquisa por bandeira em modo de demonstração.",
+      {
+        reply_markup: new InlineKeyboard().text("⬅️ Voltar", "cc_full")
+      }
+    );
+  });
+
+  bot.callbackQuery("cc_full_level", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "🔰 Pesquisar level\n\n" +
+      "Pesquisa por level em modo de demonstração.",
+      {
+        reply_markup: new InlineKeyboard().text("⬅️ Voltar", "cc_full")
+      }
+    );
+  });
+
+  bot.callbackQuery("cc_full_pais", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "🌎 Pesquisar país\n\n" +
+      "Pesquisa por país em modo de demonstração.",
+      {
+        reply_markup: new InlineKeyboard().text("⬅️ Voltar", "cc_full")
+      }
+    );
+  });
+  
   bot.on("inline_query", async (ctx) => {
     const query = ctx.inlineQuery.query.trim();
 
