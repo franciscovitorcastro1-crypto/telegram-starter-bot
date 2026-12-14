@@ -246,20 +246,20 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
     await mostrarInicio(ctx);
   });
 
-  // HISTÓRICO
-  
+    // HISTÓRICO
   bot.callbackQuery("conta_historico", async (ctx) => {
-  await ctx.answerCallbackQuery();
+    await ctx.answerCallbackQuery();
 
-  await ctx.editMessageText(
-    "💳 HISTÓRICO\n\n" +
-    "Nenhuma movimentação registrada nesta demonstração.",
-    {
-      reply_markup: new InlineKeyboard()
-        .text("⬅️ Voltar", "conta")
-    }
-  );
-});
+    await ctx.editMessageText(
+      "💳 Histórico de compras\n" +
+      "- Consulte seu histórico de 50 ultimas compras.\n\n" +
+      "Você ainda não comprou nenhuma CC.",
+      {
+        reply_markup: new InlineKeyboard()
+          .text("⬅️ Voltar", "conta")
+      }
+    );
+  });
 
   // AFILIADO
 
