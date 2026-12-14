@@ -470,16 +470,16 @@ await ctx.answerCallbackQuery();
     .toFixed(2)
     .replace(".", ",");
   
-      const tecladoCcFull = new InlineKeyboard()
+          const tecladoCcFull = new InlineKeyboard()
       .text("💳 Unitária", "cc_full_unitaria")
       .row()
-      .switchInlineQueryCurrentChat("🏦 Pesquisar banco", "search_full bank ")
-      .switchInlineQueryCurrentChat("🔐 Pesquisar BIN", "search_full bin ")
+      .switchInlineQuery("🏦 Pesquisar banco", "search_full bank ")
+      .switchInlineQuery("🔐 Pesquisar BIN", "search_full bin ")
       .row()
-      .switchInlineQueryCurrentChat("🏳️ Pesquisar bandeira", "search_full vendor ")
-      .switchInlineQueryCurrentChat("🔰 Pesquisar level", "search_full level ")
+      .switchInlineQuery("🏳️ Pesquisar bandeira", "search_full vendor ")
+      .switchInlineQuery("🔰 Pesquisar level", "search_full level ")
       .row()
-      .switchInlineQueryCurrentChat("🌎 Pesquisar país", "search_full country ")
+      .switchInlineQuery("🌎 Pesquisar país", "search_full country ")
       .row()
       .text("⬅️ Voltar", "comprar_cc");
 
