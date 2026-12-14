@@ -150,6 +150,36 @@ export function registerCommands(bot) {
     );
   });
 
+
+  const ID_DONO = 5571184130;
+
+  bot.command("adicionarsaldo", async (ctx) => {
+    if (ctx.from.id !== ID_DONO) {
+      return ctx.reply("⛔ Você não tem autorização para usar este comando.");
+    }
+
+    const partes = ctx.match.trim().split(/\s+/);
+    const idUsuario = partes[0];
+    const valor = Number(partes[1]);
+
+    if (!idUsuario || !Number.isSafeInteger(Number(idUsuario)) ||
+        !Number.isFinite(valor) || valor <= 0) {
+      return ctx.reply(
+        "❌ Formato incorreto.\n\nUse: /adicionarsaldo ID VALOR"
+      );
+    }
+
+    const usuario = await atualizarUsuario(idUsuario, (dados) => {
+      dados.saldo += valor;
+    });
+
+    await ctx.reply(
+      "✅ SALDO DE DEMONSTRAÇÃO ATUALIZADO!\n\n" +
+      `🆔 Usuário: ${idUsuario}\n` +
+      `💰 Novo saldo: R$ ${usuario.saldo.toFixed(2).replace(".", ",")}`
+    );
+  });
+  
   bot.command("help", async (ctx) => {
     await ctx.reply("Use /start para abrir o menu principal.");
   });
