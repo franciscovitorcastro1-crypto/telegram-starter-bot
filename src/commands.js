@@ -452,15 +452,40 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     );
   });
 
-  bot.callbackQuery("cc_full", async (ctx) => {
+    bot.callbackQuery("cc_full", async (ctx) => {
     await ctx.answerCallbackQuery();
 
+    const usuario = await buscarUsuario(ctx.from.id);
+    const saldo = Number(usuario.saldo || 0).toFixed(2).replace(".", ",");
+    const pontos = Number(usuario.pontos || 0).toFixed(2).replace(".", ",");
+    const valorPontos = (Number(usuario.pontos || 0) * 0.5).toFixed(2).replace(".", ",");
+
+    const tecladoCcFull = new InlineKeyboard()
+      .text("💳 Unitária", "cc_full_unitaria")
+      .row()
+      .text("🏦 Pesquisar banco", "cc_full_banco")
+      .text("🔐 Pesquisar bin", "cc_full_bin")
+      .row()
+      .text("🏳️ Pesquisa bandeira", "cc_full_bandeira")
+      .text("🔰 Pesquisar level", "cc_full_level")
+      .row()
+      .text("🌎 Pesquisar país", "cc_full_pais")
+      .row()
+      .text("⬅️ Voltar", "comprar_cc");
+
     await ctx.editMessageText(
-      "🪪 CC Full\n\n" +
-      "Opção de demonstração selecionada.",
+      "⚠️ Após o prazo estabelecido, NÃO HÁ TROCA.\n" +
+      "🚫 Fora do prazo, não será aceita nenhuma solicitação.\n\n" +
+      "🛠️ SUPORTE / TROCAS\n" +
+      "↳ @tropadoportuga171\n" +
+      "────────────────────\n\n" +
+      "- Escolha abaixo o produto que deseja comprar.\n\n" +
+      "🏦 Carteira:\n" +
+      `├ ID: ${ctx.from.id}\n` +
+      `├ Saldo: R$ ${saldo}\n` +
+      `└ Pontos: ${pontos} (~R$${valorPontos})`,
       {
-        reply_markup: new InlineKeyboard()
-          .text("⬅️ Voltar", "comprar_cc")
+        reply_markup: tecladoCcFull
       }
     );
   });
