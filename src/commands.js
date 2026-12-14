@@ -1,80 +1,156 @@
 
 import { InlineKeyboard } from "grammy";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 
-export function registerCommands(bot) {
-  const imagem = "https://files.catbox.moe/elvg8q.jpg";
+const imagem = "https://files.catbox.moe/elvg8q.jpg";
 
-  const menu = new InlineKeyboard()
+const MINIMO_RESGATE = 20;
+const PONTOS_POR_COMPRA = 1;
+
+const pastaDados = new URL("../data/", import.meta.url);
+const arquivoBanco = new URL("../data/usuarios.json", import.meta.url);
+
+async function lerBanco() {
+  await mkdir(pastaDados, { recursive: true });
+
+  try {
+    return JSON.parse(await readFile(arquivoBanco, "utf8"));
+  } catch (erro) {
+    if (erro.code === "ENOENT") return {};
+    throw erro;
+  }
+}
+
+let fila = Promise.resolve();
+
+function atualizarUsuario(id, alteracao) {
+  fila = fila.catch(() => {}).then(async () => {
+    const banco = await lerBanco();
+
+    if (!banco[id]) {
+      banco[id] = {
+        saldo: 0,
+        pontos: 0
+      };
+    }
+
+    alteracao(banco[id]);
+
+    await writeFile(
+      arquivoBanco,
+      JSON.stringify(banco, null, 2),
+      "utf8"
+    );
+
+    return banco[id];
+  });
+
+  return fila;
+}
+
+async function buscarUsuario(id) {
+  const banco = await lerBanco();
+
+  return banco[id] || {
+    saldo: 0,
+    pontos: 0
+  };
+}
+
+function menuPrincipal() {
+  return new InlineKeyboard()
     .text("💳 Comprar CC", "comprar_cc")
     .row()
     .text("👤 Minha conta", "conta")
     .text("💰 Adicionar saldo", "saldo")
     .row()
     .url("👑 Dono", "https://t.me/tropadoportuga171");
+}
 
-  bot.command("start", async (ctx) => {  
-    
-const descricao =
-  "👋 SEJA MUITO BEM-VINDO(A)!\n\n" +
-  "🚀 Estamos felizes em receber você!\n\n" +
-  "🛍️ Explore nosso catálogo de produtos digitais.\n\n" +
-  "⚡ Atendimento e suporte: @tropadoportuga171\n\n" +
-  "━━━━━━━━━━━━━━━━━━\n\n" +
-  "🏦 CARTEIRA:\n\n" +
-  `├ 🆔 ID: ${ctx.from.id}\n` +
-  "├ 💰 Saldo: R$ 0,00\n" +
-  "└ 💎 Pontos: 0\n\n" +
-  "🔒 Resgate disponível a partir de 20 pontos.\n\n" +
-  "━━━━━━━━━━━━━━━━━━\n\n" +
-  "👇 Escolha uma opção abaixo para começar!";
-    
+export function registerCommands(bot) {
+  bot.command("start", async (ctx) => {
+    const usuario = await buscarUsuario(ctx.from.id);
+
+    const descricao =
+      "👋 SEJA MUITO BEM-VINDO(A)!\n\n" +
+      "🚀 Estamos felizes em receber você!\n\n" +
+      "🛍️ Explore nosso catálogo de demonstração.\n\n" +
+      "⚡ Atendimento e suporte: @tropadoportuga171\n\n" +
+      "👇 Escolha uma opção abaixo para começar!\n\n" +
+      "━━━━━━━━━━━━━━━━━━\n\n" +
+      "🏦 CARTEIRA:\n\n" +
+      `├ 🆔 ID: ${ctx.from.id}\n` +
+      `├ 💰 Saldo: R$ ${usuario.saldo.toFixed(2).replace(".", ",")}\n` +
+      `└ 💎 Pontos: ${usuario.pontos}\n\n` +
+      `🔒 Resgate disponível a partir de ${MINIMO_RESGATE} pontos.`;
+
     await ctx.reply(descricao, {
       link_preview_options: {
         url: imagem,
         prefer_large_media: true,
         show_above_text: false
       },
-      reply_markup: menu
+      reply_markup: menuPrincipal()
     });
   });
 
   bot.callbackQuery("comprar_cc", async (ctx) => {
     await ctx.answerCallbackQuery();
+
+    const teclado = new InlineKeyboard()
+      .text("✅ Confirmar compra de teste (+1 ponto)", "registrar_compra_teste");
+
     await ctx.reply(
-      "💳 CATÁLOGO DE DEMONSTRAÇÃO\n\nEsta área está em modo de teste. Nenhuma compra ou transação financeira é realizada."
+      "🛍️ CATÁLOGO DE DEMONSTRAÇÃO\n\n" +
+      "Esta área serve apenas para testar o sistema de pontos.\n\n" +
+      "Nenhuma compra ou pagamento real será realizado.\n\n" +
+      "Clique abaixo para simular uma compra e receber 1 ponto.",
+      { reply_markup: teclado }
     );
   });
-  
-bot.callbackQuery("conta", async (ctx) => {
-  await ctx.answerCallbackQuery();
 
-  const pontos = 0;
-  const minimoResgate = 20;
+  bot.callbackQuery("registrar_compra_teste", async (ctx) => {
+    await ctx.answerCallbackQuery();
 
-  await ctx.reply(
-    `👤 MINHA CONTA
+    const usuario = await atualizarUsuario(ctx.from.id, (dados) => {
+      dados.pontos += PONTOS_POR_COMPRA;
+    });
 
-🆔 ID: ${ctx.from.id}
-💳 Carteira: Minha carteira
-💰 Saldo: R$ 0,00
-💎 Pontos: ${pontos}
+    await ctx.reply(
+      "✅ COMPRA DE TESTE REGISTRADA!\n\n" +
+      `💎 Pontos recebidos: +${PONTOS_POR_COMPRA}\n` +
+      `⭐ Total de pontos: ${usuario.pontos}\n\n` +
+      `🔒 Resgate a partir de ${MINIMO_RESGATE} pontos.`
+    );
+  });
 
-${pontos >= minimoResgate
-  ? "✅ Você já pode solicitar o resgate dos pontos!"
-  : `🔒 Faltam ${minimoResgate - pontos} pontos para liberar o resgate.`}`
-  );
-});
-  
+  bot.callbackQuery("conta", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    const usuario = await buscarUsuario(ctx.from.id);
+
+    await ctx.reply(
+      "👤 MINHA CONTA\n\n" +
+      `🆔 ID: ${ctx.from.id}\n` +
+      "💳 Carteira: Minha carteira\n" +
+      `💰 Saldo: R$ ${usuario.saldo.toFixed(2).replace(".", ",")}\n` +
+      `💎 Pontos: ${usuario.pontos}\n\n` +
+      (usuario.pontos >= MINIMO_RESGATE
+        ? "✅ Você atingiu o mínimo de pontos para solicitar um resgate de demonstração."
+        : `🔒 Faltam ${MINIMO_RESGATE - usuario.pontos} pontos para atingir o mínimo de resgate.`)
+    );
+  });
+
   bot.callbackQuery("saldo", async (ctx) => {
     await ctx.answerCallbackQuery();
+
     await ctx.reply(
-      "💰 ADICIONAR SALDO\n\nÁrea de demonstração. Consulte o responsável pelo projeto."
+      "💰 ADICIONAR SALDO\n\n" +
+      "Área de demonstração. Nenhuma movimentação financeira real é realizada."
     );
   });
 
   bot.command("help", async (ctx) => {
-    await ctx.reply(
-      "Use /start para abrir o menu principal."
-    );
+    await ctx.reply("Use /start para abrir o menu principal.");
   });
 }
