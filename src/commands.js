@@ -7,7 +7,7 @@ const imagem = "https://files.catbox.moe/elvg8q.jpg";
 const MINIMO_RESGATE = 20;
 const PONTOS_POR_COMPRA = 1;
 const ID_DONO = 5571184130;
-const PORCENTAGEM_COMISSAO = 0.4; // 40% no primeiro depósito
+const PORCENTAGEM_COMISSAO = 0.15; // 40% no primeiro depósito
 
 function arredondarCentavos(valor) {
   return Math.round((Number(valor || 0) + Number.EPSILON) * 100) / 100;
