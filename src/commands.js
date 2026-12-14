@@ -455,45 +455,13 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
      bot.callbackQuery("cc_full", async (ctx) => {
     await ctx.answerCallbackQuery();
 
-    const usuario = await buscarUsuario(ctx.from.id);
-    const saldo = Number(usuario.saldo || 0).toFixed(2).replace(".", ",");
-    const pontos = Number(usuario.pontos || 0).toFixed(2).replace(".", ",");
-    const valorPontos = (Number(usuario.pontos || 0) * 0.5).toFixed(2).replace(".", ",");
-
-        const tecladoCcFull = new InlineKeyboard()
-      .text("💳 Unitária", "cc_full_unitaria")
-      .row()
-      .switchInlineQueryCurrentChat("🏦 Pesquisar banco", "search_full bank ")
-      .switchInlineQueryCurrentChat("🔐 Pesquisar bin", "search_full bin ")
-      .row()
-      .switchInlineQueryCurrentChat("🏳️ Pesquisa bandeira", "search_full vendor ")
-      .switchInlineQueryCurrentChat("🔰 Pesquisar level", "search_full level ")
-      .row()
-      .switchInlineQueryCurrentChat("🌎 Pesquisar país", "search_full country ")
-      .row()
+        const tecladoTeste = new InlineKeyboard()
       .text("⬅️ Voltar", "comprar_cc");
-       
+
     await ctx.editMessageText(
-      "💳 Comprar Full (Com dados do titular)\n\n" +
-      "⚠️ Compre apenas se você estiver de acordo com as regras:\n\n" +
-      "━━━━━━━━━━━━━━━━━━\n" +
-      "♻️ TROCAS — LEIA COM ATENÇÃO ⚠️\n\n" +
-      "⏱️ Prazo para solicitar troca: até 10 minutos após a compra.\n" +
-      "📤 Para solicitar troca, ENCAMINHE a CC diretamente para o suporte:\n" +
-      "↳ @tropadoportuga171\n\n" +
-      "⚠️ OBSERVAÇÃO IMPORTANTE: A garantia de saldo permite solicitar troca somente nos primeiros 5 minutos após a compra do cartão, Depois desse prazo, permanece apenas a garantia de LIVE, válida até completar 10 minutos após a compra da cc.\n\n" +
-      "⚠️ Após o prazo estabelecido, NÃO HÁ TROCA.\n" +
-      "🚫 Fora do prazo, não será aceito nenhuma solicitação.\n\n" +
-      "🛠 SUPORTE / TROCAS\n" +
-      "↳ @tropadoportuga171\n" +
-      "━━━━━━━━━━━━━━━━━━\n\n" +
-      "- Escolha abaixo o produto que deseja comprar.\n\n" +
-      "🏦 Carteira:\n" +
-      `├ ID: ${ctx.from.id}\n` +
-      `├ Saldo: R$ ${saldo}\n` +
-      `└ Pontos: ${pontos} (~R$${valorPontos})`,
+      "💳 Teste CC Full\n\nDestravou!",
       {
-        reply_markup: tecladoCcFull
+        reply_markup: tecladoTeste
       }
     );
   });
