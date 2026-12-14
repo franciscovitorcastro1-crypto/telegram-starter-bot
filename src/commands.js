@@ -478,7 +478,7 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     );
   });
 
-         
+    const usuario = await buscarUsuario(ctx.from.id);     
     const saldo = Number(usuario?.saldo ?? 0).toFixed(2);
     const pontos = Number(usuario?.pontos ?? 0);
     const valorPontos = (pontos * 0.1).toFixed(2);
