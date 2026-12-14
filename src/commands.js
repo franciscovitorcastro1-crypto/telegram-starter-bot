@@ -531,13 +531,15 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
     );
   });
 
-    bot.callbackQuery("cc_full_banco", async (ctx) => {
+      bot.callbackQuery("cc_full_banco", async (ctx) => {
     await ctx.answerCallbackQuery();
 
-    await ctx.reply(
-      "🏦 Para pesquisar por banco, digite no campo de mensagem:\n" +
-      "`@ptg_ccfuzil_bot search_full bank `",
-      { parse_mode: "Markdown" }
+    await ctx.editMessageText(
+      "🏦 Pesquisar banco\n\n" +
+      "Pesquisa por banco em modo de demonstração.",
+      {
+        reply_markup: new InlineKeyboard().text("⬅️ Voltar", "cc_full")
+      }
     );
   });
 
