@@ -349,14 +349,63 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
 
   bot.callbackQuery("saldo", async (ctx) => {
     await ctx.answerCallbackQuery();
+    
+  // ADICIONAR SALDO
+    
+  bot.callbackQuery("saldo", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    const tecladoSaldo = new InlineKeyboard()
+      .text("💠 Pix Automático", "pix_automatico")
+      .text("💰 Pix Manual", "pix_manual")
+      .row()
+      .text("⬅️ Voltar", "voltar_inicio");
 
     await ctx.editMessageText(
-      "💰 ADICIONAR SALDO\n\n" +
-      "Área de demonstração. Nenhuma movimentação financeira real é realizada.",
+      "💰 Adicionar saldo\n\n" +
+      "- Escolha abaixo como você deseja adicionar o saldo.",
       {
-        reply_markup: tecladoVoltarConta()
+        reply_markup: tecladoSaldo
       }
     );
+  });
+
+  // PIX AUTOMÁTICO
+    
+  bot.callbackQuery("pix_automatico", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "💠 Pix Automático\n\n" +
+      "Geração automática de Pix em breve.",
+      {
+        reply_markup: new InlineKeyboard().text("⬅️ Voltar", "saldo")
+      }
+    );
+  });
+
+  // PIX MANUAL
+    
+  bot.callbackQuery("pix_manual", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    const idUsuario = ctx.from.id;
+
+    const textoPixManual =
+      "💰 Pix manual\n\n" +
+      "Para adicionar saldo na sua conta, chame @tropadoportuga171 no privado e peça a chave Pix.\n\n" +
+      "Na mensagem, informe:\n" +
+      `├ 🆔 Seu ID: ${idUsuario}\n` +
+      "└ 💵 Valor que deseja adicionar\n\n" +
+      "Após fazer o Pix, envie o comprovante para @tropadoportuga171 e aguarde a confirmação.\n\n" +
+      "⚠️ Confira bem o ID e o valor antes de enviar o pagamento para evitar atrasos.";
+
+    await ctx.editMessageText(textoPixManual, {
+      reply_markup: new InlineKeyboard()
+        .url("💬 Chamar @tropadoportuga171", "https://t.me/tropadoportuga171")
+        .row()
+        .text("⬅️ Voltar", "saldo")
+    });
   });
 
   // COMANDO EXCLUSIVO DO DONO
