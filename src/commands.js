@@ -501,6 +501,7 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       `├ ID: ${ctx.from.id}\n` +
       `├ Saldo: R$ ${saldo}\n` +
       `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})\n\n` +
+      {
         reply_markup: tecladoCcFull
       }
     );
