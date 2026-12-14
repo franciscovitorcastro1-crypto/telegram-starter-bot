@@ -6,6 +6,7 @@ const imagem = "https://files.catbox.moe/elvg8q.jpg";
 
 const MINIMO_RESGATE = 20;
 const PONTOS_POR_COMPRA = 1;
+const ID_DONO = 5571184130;
 
 const pastaDados = new URL("../data/", import.meta.url);
 const arquivoBanco = new URL("../data/usuarios.json", import.meta.url);
@@ -28,10 +29,7 @@ function atualizarUsuario(id, alteracao) {
     const banco = await lerBanco();
 
     if (!banco[id]) {
-      banco[id] = {
-        saldo: 0,
-        pontos: 0
-      };
+      banco[id] = { saldo: 0, pontos: 0 };
     }
 
     alteracao(banco[id]);
@@ -57,9 +55,13 @@ async function buscarUsuario(id) {
   };
 }
 
+function formatarSaldo(valor) {
+  return Number(valor).toFixed(2).replace(".", ",");
+}
+
 function menuPrincipal() {
   return new InlineKeyboard()
-    .text("💳 Comprar CC", "comprar_cc")
+    .text("💳 Catálogo de gift cards", "comprar_cc")
     .row()
     .text("👤 Minha conta", "conta")
     .text("💰 Adicionar saldo", "saldo")
@@ -67,7 +69,70 @@ function menuPrincipal() {
     .url("👑 Dono", "https://t.me/tropadoportuga171");
 }
 
+function tecladoConta() {
+  return new InlineKeyboard()
+    .text("💳 Histórico", "conta_historico")
+    .row()
+    .text("📢 Afiliado", "conta_afiliado")
+    .row()
+    .text("💎 Trocar pontos", "conta_trocar_pontos")
+    .row()
+    .text("❓ Ajuda", "conta_ajuda")
+    .row()
+    .text("🔔 Ajustar notificações", "conta_notificacoes")
+    .row()
+    .text("⬅️ Voltar", "voltar_inicio");
+}
+
+function tecladoVoltarConta() {
+  return new InlineKeyboard()
+    .text("⬅️ Voltar", "conta");
+}
+
+async function mostrarInicio(ctx) {
+  const usuario = await buscarUsuario(ctx.from.id);
+
+  const descricao =
+    "👋 SEJA MUITO BEM-VINDO(A)!\n\n" +
+    "🚀 Estamos felizes em receber você!\n\n" +
+    "🛍️ Explore nosso catálogo de demonstração.\n\n" +
+    "⚡ Atendimento e suporte: @tropadoportuga171\n\n" +
+    "👇 Escolha uma opção abaixo para começar!\n\n" +
+    "━━━━━━━━━━━━━━━━━━\n\n" +
+    "🏦 CARTEIRA:\n\n" +
+    `├ 🆔 ID: ${ctx.from.id}\n` +
+    `├ 💰 Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
+    `└ 💎 Pontos: ${usuario.pontos}\n\n` +
+    `🔒 Resgate disponível a partir de ${MINIMO_RESGATE} pontos.`;
+
+  await ctx.editMessageText(descricao, {
+    reply_markup: menuPrincipal()
+  });
+}
+
+async function mostrarConta(ctx) {
+  const usuario = await buscarUsuario(ctx.from.id);
+
+  const descricao =
+    "👤 MINHA CONTA\n\n" +
+    "Aqui você pode visualizar os detalhes da sua conta ou realizar alterações.\n\n" +
+    "━━━━━━━━━━━━━━━━━━\n\n" +
+    "🏦 CARTEIRA:\n\n" +
+    `├ 🆔 ID: ${ctx.from.id}\n` +
+    `├ 💰 Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
+    `└ 💎 Pontos: ${usuario.pontos}\n\n` +
+    "━━━━━━━━━━━━━━━━━━\n\n" +
+    (usuario.pontos >= MINIMO_RESGATE
+      ? "✅ Você atingiu o mínimo de pontos para solicitar um resgate de demonstração."
+      : `🔒 Faltam ${MINIMO_RESGATE - usuario.pontos} pontos para atingir o mínimo de resgate.`);
+
+  await ctx.editMessageText(descricao, {
+    reply_markup: tecladoConta()
+  });
+}
+
 export function registerCommands(bot) {
+
   bot.command("start", async (ctx) => {
     const usuario = await buscarUsuario(ctx.from.id);
 
@@ -80,7 +145,7 @@ export function registerCommands(bot) {
       "━━━━━━━━━━━━━━━━━━\n\n" +
       "🏦 CARTEIRA:\n\n" +
       `├ 🆔 ID: ${ctx.from.id}\n` +
-      `├ 💰 Saldo: R$ ${usuario.saldo.toFixed(2).replace(".", ",")}\n` +
+      `├ 💰 Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
       `└ 💎 Pontos: ${usuario.pontos}\n\n` +
       `🔒 Resgate disponível a partir de ${MINIMO_RESGATE} pontos.`;
 
@@ -94,20 +159,22 @@ export function registerCommands(bot) {
     });
   });
 
+  // CATÁLOGO DE DEMONSTRAÇÃO
+
   bot.callbackQuery("comprar_cc", async (ctx) => {
     await ctx.answerCallbackQuery();
 
-    const teclado = new InlineKeyboard()
-      .text("✅ Confirmar compra de teste (+1 ponto)", "registrar_compra_teste");
-
-    await ctx.reply(
+    await ctx.editMessageText(
       "🛍️ CATÁLOGO DE DEMONSTRAÇÃO\n\n" +
-      "Esta área serve apenas para testar o sistema de pontos.\n\n" +
-      "Nenhuma compra ou pagamento real será realizado.\n\n" +
-      "Clique abaixo para simular uma compra e receber 1 ponto.",
-      { reply_markup: teclado }
+      "Esta área serve para testar a navegação e o sistema de pontos.\n\n" +
+      "Nenhuma compra ou pagamento real será realizado.",
+      {
+        reply_markup: tecladoVoltarConta()
+      }
     );
   });
+
+  // TESTE DE PONTOS
 
   bot.callbackQuery("registrar_compra_teste", async (ctx) => {
     await ctx.answerCallbackQuery();
@@ -116,54 +183,139 @@ export function registerCommands(bot) {
       dados.pontos += PONTOS_POR_COMPRA;
     });
 
-    await ctx.reply(
-      "✅ COMPRA DE TESTE REGISTRADA!\n\n" +
+    await ctx.editMessageText(
+      "✅ TESTE REGISTRADO!\n\n" +
       `💎 Pontos recebidos: +${PONTOS_POR_COMPRA}\n` +
       `⭐ Total de pontos: ${usuario.pontos}\n\n` +
-      `🔒 Resgate a partir de ${MINIMO_RESGATE} pontos.`
+      `🔒 Resgate a partir de ${MINIMO_RESGATE} pontos.`,
+      {
+        reply_markup: tecladoVoltarConta()
+      }
     );
   });
 
+  // MINHA CONTA
+
   bot.callbackQuery("conta", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await mostrarConta(ctx);
+  });
+
+  // VOLTAR AO MENU PRINCIPAL
+
+  bot.callbackQuery("voltar_inicio", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await mostrarInicio(ctx);
+  });
+
+  // HISTÓRICO
+
+  bot.callbackQuery("conta_historico", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "💳 HISTÓRICO\n\n" +
+      "Nenhuma movimentação registrada nesta demonstração.",
+      {
+        reply_markup: tecladoVoltarConta()
+      }
+    );
+  });
+
+  // AFILIADO
+
+  bot.callbackQuery("conta_afiliado", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "📢 AFILIADO\n\n" +
+      "Área de demonstração do programa de afiliados.",
+      {
+        reply_markup: tecladoVoltarConta()
+      }
+    );
+  });
+
+  // TROCAR PONTOS
+
+  bot.callbackQuery("conta_trocar_pontos", async (ctx) => {
     await ctx.answerCallbackQuery();
 
     const usuario = await buscarUsuario(ctx.from.id);
 
-    await ctx.reply(
-      "👤 MINHA CONTA\n\n" +
-      `🆔 ID: ${ctx.from.id}\n` +
-      "💳 Carteira: Minha carteira\n" +
-      `💰 Saldo: R$ ${usuario.saldo.toFixed(2).replace(".", ",")}\n` +
-      `💎 Pontos: ${usuario.pontos}\n\n` +
-      (usuario.pontos >= MINIMO_RESGATE
-        ? "✅ Você atingiu o mínimo de pontos para solicitar um resgate de demonstração."
-        : `🔒 Faltam ${MINIMO_RESGATE - usuario.pontos} pontos para atingir o mínimo de resgate.`)
+    await ctx.editMessageText(
+      "💎 TROCAR PONTOS\n\n" +
+      `⭐ Seus pontos: ${usuario.pontos}\n\n` +
+      `🔒 Mínimo necessário: ${MINIMO_RESGATE} pontos.\n\n` +
+      "Área de demonstração.",
+      {
+        reply_markup: tecladoVoltarConta()
+      }
     );
   });
+
+  // AJUDA
+
+  bot.callbackQuery("conta_ajuda", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "❓ AJUDA\n\n" +
+      "Precisa de ajuda? Entre em contato com o suporte:\n\n" +
+      "@tropadoportuga171",
+      {
+        reply_markup: tecladoVoltarConta()
+      }
+    );
+  });
+
+  // NOTIFICAÇÕES
+
+  bot.callbackQuery("conta_notificacoes", async (ctx) => {
+    await ctx.answerCallbackQuery();
+
+    await ctx.editMessageText(
+      "🔔 NOTIFICAÇÕES\n\n" +
+      "Configurações de notificações da demonstração.",
+      {
+        reply_markup: tecladoVoltarConta()
+      }
+    );
+  });
+
+  // ADICIONAR SALDO
 
   bot.callbackQuery("saldo", async (ctx) => {
     await ctx.answerCallbackQuery();
 
-    await ctx.reply(
+    await ctx.editMessageText(
       "💰 ADICIONAR SALDO\n\n" +
-      "Área de demonstração. Nenhuma movimentação financeira real é realizada."
+      "Área de demonstração. Nenhuma movimentação financeira real é realizada.",
+      {
+        reply_markup: tecladoVoltarConta()
+      }
     );
   });
 
-
-  const ID_DONO = 5571184130;
+  // COMANDO EXCLUSIVO DO DONO
 
   bot.command("adicionarsaldo", async (ctx) => {
     if (ctx.from.id !== ID_DONO) {
-      return ctx.reply("⛔ Você não tem autorização para usar este comando.");
+      return ctx.reply(
+        "⛔ Você não tem autorização para usar este comando."
+      );
     }
 
     const partes = ctx.match.trim().split(/\s+/);
     const idUsuario = partes[0];
     const valor = Number(partes[1]);
 
-    if (!idUsuario || !Number.isSafeInteger(Number(idUsuario)) ||
-        !Number.isFinite(valor) || valor <= 0) {
+    if (
+      !idUsuario ||
+      !Number.isSafeInteger(Number(idUsuario)) ||
+      !Number.isFinite(valor) ||
+      valor <= 0
+    ) {
       return ctx.reply(
         "❌ Formato incorreto.\n\nUse: /adicionarsaldo ID VALOR"
       );
@@ -176,11 +328,16 @@ export function registerCommands(bot) {
     await ctx.reply(
       "✅ SALDO DE DEMONSTRAÇÃO ATUALIZADO!\n\n" +
       `🆔 Usuário: ${idUsuario}\n` +
-      `💰 Novo saldo: R$ ${usuario.saldo.toFixed(2).replace(".", ",")}`
+      `💰 Novo saldo: R$ ${formatarSaldo(usuario.saldo)}`
     );
   });
-  
+
+  // AJUDA GERAL
+
   bot.command("help", async (ctx) => {
-    await ctx.reply("Use /start para abrir o menu principal.");
+    await ctx.reply(
+      "Use /start para abrir o menu principal."
+    );
   });
-}
+      }
+      
