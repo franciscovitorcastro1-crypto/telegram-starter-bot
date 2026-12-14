@@ -485,7 +485,7 @@ await ctx.answerCallbackQuery();
     .row()
     .text("⬅️ Voltar", "comprar_cc");
 
-  await ctx.editMessageText(
+    await ctx.editMessageCaption(
     "💳 CC Full — Demonstração\n\n" +
     "⚠️ Esta é uma tela demonstrativa, com filtros e resultados fictícios.\n\n" +
     "━━━━━━━━━━━━━━━━━━\n" +
@@ -499,7 +499,6 @@ await ctx.answerCallbackQuery();
       reply_markup: tecladoCcFull
     }
   );
-});
 
   bot.callbackQuery("cc_simples", async (ctx) => {
     await ctx.answerCallbackQuery();
