@@ -431,20 +431,24 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
       .text("⬅️ Voltar", "voltar_inicio");
 
         await ctx.editMessageText(
-      "💳 CC Full — Demonstração 💳\n\n" +
-      "⚠️ LEIA TODAS AS INFORMAÇÕES COM ATENÇÃO!\n\n" +
-      "━━━━━━━━━━━━━━━━━━\n\n" +
-      "📋 INFORMAÇÕES IMPORTANTES\n\n" +
-      "Esta área é destinada exclusivamente à demonstração das funcionalidades do bot.\n\n" +
-      "🔎 Os filtros apresentados são fictícios.\n\n" +
-      "🧪 Nenhum cartão, dado bancário ou dado pessoal real é comercializado ou disponibilizado.\n\n" +
-      "━━━━━━━━━━━━━━━━━━\n\n" +
-      "🛠️ SUPORTE\n\n" +
-      "Em caso de dúvidas sobre o funcionamento do bot, entre em contato:\n" +
-      "↳ @tropadoportuga171\n\n" +
-      "━━━━━━━━━━━━━━━━━━\n\n" +
-      "👇 Escolha abaixo uma opção para visualizar a demonstração.",
-      {
+          "💳 Comprar Full — Demonstração 💳\n\n" +
+    "⚠️ Leia todas as informações com atenção:\n\n" +
+    "━━━━━━━━━━━━━━━━━━\n" +
+    "♻️ SUPORTE — LEIA COM ATENÇÃO ⚠️\n\n" +
+    "⏱️ Prazo para solicitar atendimento: até 10 minutos após a demonstração.\n" +
+    "📤 Para solicitar atendimento, encaminhe sua dúvida diretamente para o suporte:\n" +
+    "↳ @tropadoportuga171\n\n" +
+    "⚠️ OBSERVAÇÃO IMPORTANTE: Esta demonstração utiliza informações fictícias. Nenhum cartão ou dado de titular real é disponibilizado.\n\n" +
+    "⚠️ Após o prazo de atendimento, novas solicitações poderão não ser aceitas.\n\n" +
+    "🛠 SUPORTE\n" +
+    "↳ @tropadoportuga171\n" +
+    "━━━━━━━━━━━━━━━━━━\n\n" +
+    "- Escolha abaixo uma opção para visualizar a demonstração.\n\n" +
+    "🏦 Carteira:\n" +
+    `├ ID: ${ctx.from.id}\n` +
+    `├ Saldo: R$ ${saldo}\n` +
+    `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`,
+      }
         reply_markup: tecladoComprarCc
       }
     );
