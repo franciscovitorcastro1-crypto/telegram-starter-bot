@@ -453,7 +453,7 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   );
 });
   
-    bot.callbackQuery("cc_full", async (ctx) => {
+      bot.callbackQuery("cc_full", async (ctx) => {
     await ctx.answerCallbackQuery();
 
     const usuario = await buscarUsuario(ctx.from.id).catch(() => null);
@@ -468,16 +468,16 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       .toFixed(2)
       .replace(".", ",");
 
-        const tecladoCcFull = new InlineKeyboard()
+    const tecladoCcFull = new InlineKeyboard()
       .text("💳 Unitária", "cc_full_unitaria")
       .row()
       .switchInlineQueryCurrentChat("🏦 Pesquisar banco", "search_full bank ")
-      .text("🔐 Pesquisar BIN", "cc_full_bin")
+      .switchInlineQueryCurrentChat("🔐 Pesquisar BIN", "search_full bin ")
       .row()
-      .text("🏳️ Pesquisar bandeira", "cc_full_bandeira")
-      .text("🔰 Pesquisar level", "cc_full_level")
+      .switchInlineQueryCurrentChat("🏳️ Pesquisar bandeira", "search_full vendor ")
+      .switchInlineQueryCurrentChat("🔰 Pesquisar level", "search_full level ")
       .row()
-      .text("🌎 Pesquisar país", "cc_full_pais")
+      .switchInlineQueryCurrentChat("🌎 Pesquisar país", "search_full country ")
       .row()
       .text("⬅️ Voltar", "comprar_cc");
 
