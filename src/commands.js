@@ -7,23 +7,22 @@ export function registerCommands(bot) {
     .text("👤 Minha conta", "conta")
     .row()
     .text("💰 Adicionar saldo", "saldo")
+    .row()
     .url("👑 Dono", "https://t.me/tropadoportuga171");
 
   bot.command("start", async (ctx) => {
     const descricao =
-      "💳 BEM-VINDO À BOLT STORE!\n\n" +
-      "🚀 Seja bem-vindo à nossa plataforma!\n\n" +
+      "👋 SEJA MUITO BEM-VINDO(A)!\n\n" +
+      "🚀 Estamos felizes em receber você!\n\n" +
       "🛍️ Explore nosso catálogo de produtos digitais.\n\n" +
       "👤 Consulte sua conta e acompanhe seu saldo.\n\n" +
       "⚡ Atendimento e suporte: @tropadoportuga171\n\n" +
       "👇 Escolha uma opção abaixo para começar!";
 
-    await ctx.reply(descricao, { reply_markup: menu });
-
     await ctx.replyWithPhoto(
       "https://files.catbox.moe/elvg8q.jpg",
       {
-        caption: "⚡ BOLT STORE BOT — Sua central de produtos digitais.",
+        caption: descricao,
         reply_markup: menu
       }
     );
@@ -31,7 +30,9 @@ export function registerCommands(bot) {
 
   bot.callbackQuery("produtos", async (ctx) => {
     await ctx.answerCallbackQuery();
-    await ctx.reply("🛍️ CATÁLOGO\n\nNenhum produto cadastrado ainda.");
+    await ctx.reply(
+      "🛍️ CATÁLOGO\n\nNenhum produto cadastrado ainda."
+    );
   });
 
   bot.callbackQuery("conta", async (ctx) => {
@@ -48,22 +49,9 @@ export function registerCommands(bot) {
     );
   });
 
-  
-bot.command("start", async (ctx) => {
-  const descricao =
-    "👋 SEJA MUITO BEM-VINDO(A)!\n\n" +
-    "🚀 Estamos felizes em receber você!\n\n" +
-    "🛍️ Explore nosso catálogo de produtos digitais.\n\n" +
-    "👤 Consulte sua conta e acompanhe seu saldo.\n\n" +
-    "⚡ Atendimento e suporte: @tropadoportuga171\n\n" +
-    "👇 Escolha uma opção abaixo para começar!";
-
-  await ctx.replyWithPhoto(
-    "https://files.catbox.moe/elvg8q.jpg",
-    {
-      caption: descricao,
-      reply_markup: menu
-    }
-  );
-});
-  
+  bot.command("help", async (ctx) => {
+    await ctx.reply(
+      "Use /start para abrir o menu principal."
+    );
+  });
+}
