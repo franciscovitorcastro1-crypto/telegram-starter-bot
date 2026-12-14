@@ -460,19 +460,19 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     const pontos = Number(usuario.pontos || 0).toFixed(2).replace(".", ",");
     const valorPontos = (Number(usuario.pontos || 0) * 0.5).toFixed(2).replace(".", ",");
 
-    const tecladoCcFull = new InlineKeyboard()
+        const tecladoCcFull = new InlineKeyboard()
       .text("💳 Unitária", "cc_full_unitaria")
       .row()
-      .text("🏦 Pesquisar banco", "cc_full_banco")
-      .text("🔐 Pesquisar bin", "cc_full_bin")
+      .switchInlineQueryCurrentChat("🏦 Pesquisar banco", "search_full bank ")
+      .switchInlineQueryCurrentChat("🔐 Pesquisar bin", "search_full bin ")
       .row()
-      .text("🏳️ Pesquisa bandeira", "cc_full_bandeira")
-      .text("🔰 Pesquisar level", "cc_full_level")
+      .switchInlineQueryCurrentChat("🏳️ Pesquisa bandeira", "search_full vendor ")
+      .switchInlineQueryCurrentChat("🔰 Pesquisar level", "search_full level ")
       .row()
-      .text("🌎 Pesquisar país", "cc_full_pais")
+      .switchInlineQueryCurrentChat("🌎 Pesquisar país", "search_full country ")
       .row()
       .text("⬅️ Voltar", "comprar_cc");
-
+       
     await ctx.editMessageText(
       "💳 Comprar Full (Com dados do titular)\n\n" +
       "⚠️ Compre apenas se você estiver de acordo com as regras:\n\n" +
@@ -570,23 +570,66 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     );
   });
   
-  bot.on("inline_query", async (ctx) => {
-    const query = ctx.inlineQuery.query.trim();
+    bot.on("inline_query", async (ctx) => {
+    const texto = ctx.inlineQuery.query.trim();
+    const partes = texto.split(/\s+/);
+
+    let tipo = "";
+    let termo = "";
+
+    if ((partes[0] || "").toLowerCase() === "search_full") {
+      tipo = (partes[1] || "").toLowerCase();
+      termo = partes.slice(2).join(" ").trim();
+    } else {
+      tipo = (partes[0] || "").toLowerCase();
+      termo = partes.slice(1).join(" ").trim();
+    }
+
+    let titulo = "💳 Pesquisa CC Full (Demonstração)";
+    let descricao = termo
+      ? `Pesquisando "${termo}"...`
+      : "Digite o que deseja pesquisar após o filtro.";
+
+    if (tipo === "bin") {
+      titulo = termo ? `🔐 BIN: ${termo}` : "🔐 Pesquisar BIN";
+      descricao = termo
+        ? `Demonstração para BIN: ${termo}`
+        : "Digite o número ou termo da BIN (ex.: BIM)";
+    } else if (tipo === "bank") {
+      titulo = termo ? `🏦 Bank: ${termo}` : "🏦 Pesquisar bank";
+      descricao = termo
+        ? `Demonstração para bank: ${termo}`
+        : "Digite o nome do banco";
+    } else if (tipo === "vendor") {
+      titulo = termo ? `🏳️ Bandeira: ${termo}` : "🏳️ Pesquisa bandeira";
+      descricao = termo
+        ? `Demonstração para bandeira: ${termo}`
+        : "Digite a bandeira (ex.: branca)";
+    } else if (tipo === "level") {
+      titulo = termo ? `🔰 Level: ${termo}` : "🔰 Pesquisar level";
+      descricao = termo
+        ? `Demonstração para level: ${termo}`
+        : "Digite o level do cartão";
+    } else if (tipo === "country") {
+      titulo = termo ? `🌎 País: ${termo}` : "🌎 Pesquisa país";
+      descricao = termo
+        ? `Demonstração para país: ${termo}`
+        : "Digite o país";
+    }
 
     await ctx.answerInlineQuery(
       [
         {
           type: "article",
-          id: "demo_full_1",
-          title: "💳 CC Full (Demonstração)",
-          description: query
-            ? `Filtro digitado: ${query}`
-            : "Busca de demonstração sem cobrança real.",
+          id: "cc_full_busca_demo",
+          title: titulo,
+          description: descricao,
           input_message_content: {
             message_text:
-              "💳 CC Full (Demonstração)\n\n" +
-              `Consulta: ${query || "nenhum filtro"}\n` +
-              "Nenhuma compra ou cobrança real é feita nesta demonstração."
+              `${titulo}\n\n` +
+              `Filtro: ${tipo || "geral"}\n` +
+              `Busca: ${termo || "não informada"}\n\n` +
+              "Modo de demonstração (sem cobrança real)."
           }
         }
       ],
