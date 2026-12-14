@@ -456,17 +456,15 @@ await ctx.answerCallbackQuery();
   const valorPontos = (pontos * 0.1)
     .toFixed(2)
     .replace(".", ",");
-
+  
   const tecladoCcFull = new InlineKeyboard()
   .text("💳 Unitária", "cc_full_unitaria")
   .row()
   .text("🏦 Pesquisar banco", "cc_full_banco")
-  .row()
-  .text("💳 Pesquisar BIN", "cc_full_bin")
+  .text("🔐 Pesquisar BIN", "cc_full_bin")
   .row()
   .text("🏳️ Pesquisar bandeira", "cc_full_bandeira")
-  .row()
-  .text("⭐ Pesquisar nível", "cc_full_level")
+  .text("🔰 Pesquisar level", "cc_full_level")
   .row()
   .text("🌎 Pesquisar país", "cc_full_pais")
   .row()
