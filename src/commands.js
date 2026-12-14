@@ -497,6 +497,30 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
       }
     );
   });
+
+  bot.on("inline_query", async (ctx) => {
+    const query = ctx.inlineQuery.query.trim();
+
+    await ctx.answerInlineQuery(
+      [
+        {
+          type: "article",
+          id: "demo_full_1",
+          title: "💳 CC Full (Demonstração)",
+          description: query
+            ? `Filtro digitado: ${query}`
+            : "Busca de demonstração sem cobrança real.",
+          input_message_content: {
+            message_text:
+              "💳 CC Full (Demonstração)\n\n" +
+              `Consulta: ${query || "nenhum filtro"}\n` +
+              "Nenhuma compra ou cobrança real é feita nesta demonstração."
+          }
+        }
+      ],
+      { cache_time: 0 }
+    );
+  });
   
   // COMANDO EXCLUSIVO DO DONO
 
