@@ -458,7 +458,6 @@ await ctx.answerCallbackQuery();
     .replace(".", ",");
 
   const tecladoCcFull = new InlineKeyboard()
-  const tecladoCcFull = new InlineKeyboard()
   .text("💳 Unitária", "cc_full_unitaria")
   .row()
   .text("🏦 Pesquisar banco", "cc_full_banco")
