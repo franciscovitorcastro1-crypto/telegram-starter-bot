@@ -19,8 +19,7 @@ export function registerCommands(bot) {
       "🛍️ Explore nosso catálogo de produtos digitais.\n\n" +
       "👤 Consulte sua conta e acompanhe seu saldo.\n\n" +
       "⚡ Atendimento e suporte: @tropadoportuga171\n\n" +
-      "👇 Escolha uma opção abaixo para começar!\n\n" +
-      imagem;
+      "👇 Escolha uma opção abaixo para começar!";
 
     await ctx.reply(descricao, {
       link_preview_options: {
