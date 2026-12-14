@@ -470,10 +470,10 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       .toFixed(2)
       .replace(".", ",");
 
-        const tecladoCcFull = new InlineKeyboard()
+            const tecladoCcFull = new InlineKeyboard()
       .text("💳 Unitária", "cc_full_unitaria")
       .row()
-      .switchInlineQueryCurrentChat("🏦 Pesquisar banco", "search_full bank ")
+      .text("🏦 Pesquisar banco", "cc_full_banco")
       .text("🔐 Pesquisar BIN", "cc_full_bin")
       .row()
       .text("🏳️ Pesquisar bandeira", "cc_full_bandeira")
@@ -533,15 +533,13 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
     );
   });
 
-  bot.callbackQuery("cc_full_banco", async (ctx) => {
+    bot.callbackQuery("cc_full_banco", async (ctx) => {
     await ctx.answerCallbackQuery();
 
-    await ctx.editMessageText(
-      "🏦 Pesquisar banco\n\n" +
-      "Pesquisa por banco em modo de demonstração.",
-      {
-        reply_markup: new InlineKeyboard().text("⬅️ Voltar", "cc_full")
-      }
+    await ctx.reply(
+      "🏦 Para pesquisar por banco, digite no campo de mensagem:\n" +
+      "`@ptg_ccfuzil_bot search_full bank `",
+      { parse_mode: "Markdown" }
     );
   });
 
