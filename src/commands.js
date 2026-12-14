@@ -499,6 +499,7 @@ await ctx.answerCallbackQuery();
       reply_markup: tecladoCcFull
     }
   );
+});
 
   bot.callbackQuery("cc_simples", async (ctx) => {
     await ctx.answerCallbackQuery();
