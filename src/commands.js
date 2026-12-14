@@ -485,19 +485,19 @@ await ctx.answerCallbackQuery();
 
     
 await ctx.editMessageText(
-  "💳 CC Full 💳\n\n" +
-  "⚠️ Leia todas as informações com atenção:\n\n" +
+  "💳 Comprar Full (Com dados do titular) 💳\n\n" +
+  "⚠️ Compre apenas se você estiver de acordo com as regras:\n\n" +
   "━━━━━━━━━━━━━━━━━━\n" +
-  "♻️ SUPORTE — LEIA COM ATENÇÃO ⚠️\n\n" +
-  "⏱️ Prazo para solicitar atendimento: até 10 minutos após a demonstração.\n" +
-  "📤 Para solicitar atendimento, encaminhe sua dúvida diretamente para o suporte:\n" +
+  "♻️ TROCAS — LEIA COM ATENÇÃO ⚠️\n\n" +
+  "⏱️ Prazo para solicitar atendimento: até 10 minutos após a compra da cc.\n" +
+  "📤 Para solicitar troca, ENCAMINHE a CC diretamente para o suporte:\n" +
   "↳ @tropadoportuga171\n\n" +
-  "⚠️ OBSERVAÇÃO IMPORTANTE: Esta demonstração utiliza informações fictícias. Nenhum cartão ou dado de titular real é disponibilizado.\n\n" +
-  "⚠️ Após o prazo de atendimento, novas solicitações poderão não ser aceitas.\n\n" +
+  "⚠️ OBSERVAÇÃO IMPORTANTE: A garantia de saldo permite solicitar troca somente nos primeiros 5 minutos após a compra do cartão, Depois desse prazo, permanece apenas a garantia de LIVE, válida até completar 10 minutos após a compra da cc..\n\n" +
+  "⚠️ Após o prazo estabelecido, NÃO HÁ TROCA. 🚫 Fora do prazo, não será aceito nenhuma solicitação..\n\n" +
   "🛠 SUPORTE\n" +
   "↳ @tropadoportuga171\n" +
   "━━━━━━━━━━━━━━━━━━\n\n" +
-  "- Escolha abaixo uma opção para visualizar a demonstração.\n\n" +
+  "- Escolha abaixo o produto que deseja comprar..\n\n" +
   "🏦 Carteira:\n" +
   `├ ID: ${ctx.from.id}\n` +
   `├ Saldo: R$ ${saldo}\n` +
