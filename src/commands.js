@@ -441,9 +441,10 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
 
   
 bot.callbackQuery("cc_full", async (ctx) => {
-  console.log("BOTÃO CC FULL FOI CLICADO");
-  
-  await ctx.answerCallbackQuery();
+  try {
+    await ctx.answerCallbackQuery();
+
+    console.log("CC FULL CLICADO");
 
   const usuario = await buscarUsuario(ctx.from.id).catch(() => null);
 
@@ -499,6 +500,11 @@ bot.callbackQuery("cc_full", async (ctx) => {
       reply_markup: tecladoCcFull
     }
   );
+});
+
+    } catch (erro) {
+    console.error("ERRO NO CC FULL:", erro);
+  }
 });
 
   bot.callbackQuery("cc_simples", async (ctx) => {
