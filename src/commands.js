@@ -366,18 +366,22 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     );
   });
 
-  // PIX AUTOMÁTICO
-    
+    // PIX AUTOMÁTICO
+  
   bot.callbackQuery("pix_automatico", async (ctx) => {
     await ctx.answerCallbackQuery();
 
-    await ctx.editMessageText(
-      "💠 Pix Automático\n\n" +
-      "Geração automática de Pix em breve.",
-      {
-        reply_markup: new InlineKeyboard().text("⬅️ Voltar", "saldo")
-      }
-    );
+    const textoPixAutomatico =
+      "🛠️ Pix Automático em manutenção\n\n" +
+      "⚠️ No momento não é possível gerar Pix automático por aqui.\n\n" +
+      "💰 Para adicionar saldo agora, utilize a opção Pix Manual e chame @tropadoportuga171 no privado.";
+
+    await ctx.editMessageText(textoPixAutomatico, {
+      reply_markup: new InlineKeyboard()
+        .text("💰 Ir para Pix Manual", "pix_manual")
+        .row()
+        .text("⬅️ Voltar", "saldo")
+    });
   });
 
   // PIX MANUAL
