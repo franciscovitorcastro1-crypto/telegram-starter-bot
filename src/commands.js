@@ -418,6 +418,22 @@ bot.callbackQuery("alternar_notificacoes", async (ctx) => {
     });
   });
 
+  bot.command("pix", async (ctx) => {
+    const tecladoPix = new InlineKeyboard()
+      .text("💠 Pix Automático", "pix_automatico")
+      .text("💰 Pix Manual", "pix_manual")
+      .row()
+      .text("⬅️ Voltar", "voltar_inicio");
+
+    await ctx.reply(
+      "💰 Adicionar saldo\n\n" +
+      "Escolha uma das opções abaixo para adicionar saldo:",
+      {
+        reply_markup: tecladoPix
+      }
+    );
+  });
+  
   // COMANDO EXCLUSIVO DO DONO
 
   bot.command("adicionarsaldo", async (ctx) => {
