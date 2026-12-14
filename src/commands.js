@@ -12,15 +12,22 @@ export function registerCommands(bot) {
     .row()
     .url("👑 Dono", "https://t.me/tropadoportuga171");
 
-  bot.command("start", async (ctx) => {
-    const descricao =
-      "👋 SEJA MUITO BEM-VINDO(A)!\n\n" +
-      "🚀 Estamos felizes em receber você!\n\n" +
-      "🛍️ Explore nosso catálogo de produtos digitais.\n\n" +
-      "👤 Consulte sua conta e acompanhe seu saldo.\n\n" +
-      "⚡ Atendimento e suporte: @tropadoportuga171\n\n" +
-      "👇 Escolha uma opção abaixo para começar!";
-
+  bot.command("start", async (ctx) => {  
+    
+const descricao =
+  "👋 SEJA MUITO BEM-VINDO(A)!\n\n" +
+  "🚀 Estamos felizes em receber você!\n\n" +
+  "🛍️ Explore nosso catálogo de produtos digitais.\n\n" +
+  "⚡ Atendimento e suporte: @tropadoportuga171\n\n" +
+  "━━━━━━━━━━━━━━━━━━\n\n" +
+  "🏦 CARTEIRA:\n\n" +
+  `├ 🆔 ID: ${ctx.from.id}\n` +
+  "├ 💰 Saldo: R$ 0,00\n" +
+  "└ 💎 Pontos: 0\n\n" +
+  "🔒 Resgate disponível a partir de 20 pontos.\n\n" +
+  "━━━━━━━━━━━━━━━━━━\n\n" +
+  "👇 Escolha uma opção abaixo para começar!";
+    
     await ctx.reply(descricao, {
       link_preview_options: {
         url: imagem,
