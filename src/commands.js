@@ -111,6 +111,11 @@ async function mostrarInicio(ctx) {
     `🔒 Resgate disponível a partir de ${MINIMO_RESGATE} pontos.`;
 
   await ctx.editMessageText(descricao, {
+    link_preview_options: {
+      url: imagem,
+      prefer_large_media: true,
+      show_above_text: false
+    },
     reply_markup: menuPrincipal()
   });
 }
