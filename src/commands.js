@@ -209,50 +209,45 @@ export function registerCommands(bot) {
   });
 
   // HISTÓRICO
-
+  
   bot.callbackQuery("conta_historico", async (ctx) => {
-    await ctx.answerCallbackQuery();
+  await ctx.answerCallbackQuery();
 
-    await ctx.editMessageText(
-      "💳 HISTÓRICO\n\n" +
-      "Nenhuma movimentação registrada nesta demonstração.",
-      {
-        reply_markup: tecladoVoltarConta()
-      }
-    );
-  });
+  await ctx.editMessageText(
+    "💳 HISTÓRICO\n\n" +
+    "Nenhuma movimentação registrada nesta demonstração.",
+    {
+      reply_markup: new InlineKeyboard()
+        .text("⬅️ Voltar", "conta")
+    }
+  );
+});
 
   // AFILIADO
 
   bot.callbackQuery("conta_afiliado", async (ctx) => {
-    await ctx.answerCallbackQuery();
+  await ctx.answerCallbackQuery();
 
-    await ctx.editMessageText(
-      "📢 AFILIADO\n\n" +
-      "Área de demonstração do programa de afiliados.",
-      {
-        reply_markup: tecladoVoltarConta()
-      }
-    );
-  });
+  await ctx.editMessageText(
+    "📢 ÁREA DE AFILIADOS\n\n" +
+    "Aqui ficará sua área de indicações.\n\n" +
+    "Você poderá acompanhar suas indicações e consultar as informações do programa.",
+    {
+      reply_markup: new InlineKeyboard()
+        .text("⬅️ Voltar", "conta")
+    }
+  );
+});
 
   // TROCAR PONTOS
 
+  
   bot.callbackQuery("conta_trocar_pontos", async (ctx) => {
-    await ctx.answerCallbackQuery();
-
-    const usuario = await buscarUsuario(ctx.from.id);
-
-    await ctx.editMessageText(
-      "💎 TROCAR PONTOS\n\n" +
-      `⭐ Seus pontos: ${usuario.pontos}\n\n` +
-      `🔒 Mínimo necessário: ${MINIMO_RESGATE} pontos.\n\n` +
-      "Área de demonstração.",
-      {
-        reply_markup: tecladoVoltarConta()
-      }
-    );
+  await ctx.answerCallbackQuery({
+    text: "Você não tem pontos suficientes para realizar a troca. O mínimo é 20 pontos.",
+    show_alert: true
   });
+});
 
   // AJUDA
 
@@ -271,17 +266,42 @@ export function registerCommands(bot) {
 
   // NOTIFICAÇÕES
 
-  bot.callbackQuery("conta_notificacoes", async (ctx) => {
-    await ctx.answerCallbackQuery();
+  // NOTIFICAÇÕES
 
-    await ctx.editMessageText(
-      "🔔 NOTIFICAÇÕES\n\n" +
-      "Configurações de notificações da demonstração.",
-      {
-        reply_markup: tecladoVoltarConta()
-      }
-    );
+bot.callbackQuery("conta_notificacoes", async (ctx) => {
+  await ctx.answerCallbackQuery();
+
+  const usuario = await buscarUsuario(ctx.from.id);
+  const ligado = usuario.notificacoes !== false;
+
+  await ctx.editMessageText(
+    "🔔 Status das notificações:\n\n" +
+    "- Esta opção controla se você quer ou não receber notificações aqui no bot como avisos, promoções, entre outras coisas.\n\n" +
+    `Status atual: ${ligado ? "🔔 Ligado" : "🔕 Desligado"}`,
+    {
+      reply_markup: tecladoNotificacoes(ligado)
+    }
+  );
+});
+
+bot.callbackQuery("alternar_notificacoes", async (ctx) => {
+  const usuario = await atualizarUsuario(ctx.from.id, (dados) => {
+    dados.notificacoes = dados.notificacoes === false;
   });
+
+  await ctx.answerCallbackQuery();
+
+  const ligado = usuario.notificacoes;
+
+  await ctx.editMessageText(
+    "🔔 Status das notificações:\n\n" +
+    "- Esta opção controla se você quer ou não receber notificações aqui no bot como avisos, promoções, entre outras coisas.\n\n" +
+    `Status atual: ${ligado ? "🔔 Ligado" : "🔕 Desligado"}`,
+    {
+      reply_markup: tecladoNotificacoes(ligado)
+    }
+  );
+});
 
   // ADICIONAR SALDO
 
