@@ -559,18 +559,42 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   const pontos = Number(usuario.pontos || 0);
   const valorPontos = formatarSaldo(pontos * 0.1);
 
-  const tecladoCc = new InlineKeyboard()
-    .text("💳 Unitária", "cc_demo_unitaria")
-    .row()
-    .text("🏦 Pesquisar banco", "cc_demo_banco")
-    .text("🔐 Pesquisar BIN", "cc_demo_bin")
-    .row()
-    .text("🏳️ Pesquisar bandeira", "cc_demo_bandeira")
-    .text("🔰 Pesquisar level", "cc_demo_level")
-    .row()
-    .text("🌎 Pesquisar país", "cc_demo_pais")
-    .row()
-    .text("⬅️ Voltar", "comprar_cc");
+  const tecladoCc = {
+  inline_keyboard: [
+    [
+      { text: "💳 Unitária", callback_data: "cc_demo_unitaria" }
+    ],
+    [
+      {
+        text: "🏦 Pesquisar banco",
+        switch_inline_query_current_chat: "bank "
+      },
+      {
+        text: "🔐 Pesquisar BIN",
+        switch_inline_query_current_chat: "bin "
+      }
+    ],
+    [
+      {
+        text: "🏳️ Pesquisar bandeira",
+        switch_inline_query_current_chat: "vendor "
+      },
+      {
+        text: "🔰 Pesquisar level",
+        switch_inline_query_current_chat: "level "
+      }
+    ],
+    [
+      {
+        text: "🌎 Pesquisar país",
+        switch_inline_query_current_chat: "country "
+      }
+    ],
+    [
+      { text: "⬅️ Voltar", callback_data: "comprar_cc" }
+    ]
+  ]
+};
 
   await ctx.editMessageText(
     "💳 Comprar CC 💳\n\n" +
