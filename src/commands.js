@@ -269,7 +269,7 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
 await ctx.editMessageText(
   "📢 Sessão de Afiliado\n\n" +
   "- Ser afiliado é a melhor forma de ganhar saldo de forma gratuita.\n" +
-  "- Você ganha 40% de saldo por cada recarga realizada por um usuário que você indicou.\n\n" +
+  "- Você ganha 15% de saldo por cada recarga realizada por um usuário que você indicou.\n\n" +
   `👥 Referidos: ${totalReferidos}\n\n` +
   "🔗 Link de indicação:\n" +
   `${linkAfiliado}\n\n` +
