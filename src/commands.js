@@ -1172,10 +1172,10 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
       }
     });
 
-    let msg =
-      "✅ SALDO DE DEMONSTRAÇÃO ATUALIZADO!\n\n" +
-      `🆔 Usuário: ${idUsuario}\n` +
-      `💰 Novo saldo: R$ ${formatarSaldo(usuario.saldo)}`;
+        let msg =
+      "🎉 <b>RECARGA CONCLUÍDA!</b>\n\n" +
+      `👤 <b>ID da conta:</b> <code>${idUsuario}</code>\n` +
+      `💳 <b>Novo saldo:</b> <b>R$ ${formatarSaldo(usuario.saldo)}</b>`;
 
     if (infoComissao) {
       msg +=
