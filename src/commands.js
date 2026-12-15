@@ -265,6 +265,10 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
 
     const linkAfiliado = `https://t.me/ptg_ccfuzil_bot?start=${idAfiliado}`;
 
+    const tecladoAfiliado = new InlineKeyboard()
+  .switchInlineQueryCurrentChat("📄 Propagandas prontas", "divulgar")
+  .row()
+  .text("⬅️ Voltar", "conta");
     
 await ctx.editMessageText(
   "📢 Sessão de Afiliado\n\n" +
@@ -277,7 +281,7 @@ await ctx.editMessageText(
   "Só copiar e colar o texto abaixo em qualquer chat que as opções disponíveis irão aparecer via inline pra você escolher. Qualquer pessoa que entrar por uma delas será seu referido.\n\n" +
   "@ptg_ccfuzil_bot divulgar",
   {
-    reply_markup: tecladoVoltarConta()
+    reply_markup: tecladoAfiliado
   }
  );
 });
