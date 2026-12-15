@@ -293,7 +293,7 @@ await ctx.editMessageText(
   "Só copiar e colar o texto abaixo em qualquer chat que as opções disponíveis irão aparecer via inline pra você escolher. Qualquer pessoa que entrar por uma delas será seu referido.\n\n" +
   "@ptg_ccfuzil_bot divulgar",
   {
-    reply_markup: tecladoVoltarConta()
+    reply_markup: tecladoAfiliado 
   }
  );
 });
