@@ -488,18 +488,30 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       .toFixed(2)
       .replace(".", ",");
 
-        const tecladoCcFull = new InlineKeyboard()
-      .text("💳 Unitária", "cc_full_unitaria")
-      .row()
-      .text("🏦 Pesquisar banco", "cc_full_banco")
-      .text("🔐 Pesquisar BIN", "cc_full_bin")
-      .row()
-      .text("🏳️ Pesquisar bandeira", "cc_full_bandeira")
-      .text("🔰 Pesquisar level", "cc_full_level")
-      .row()
-      .text("🌎 Pesquisar país", "cc_full_pais")
-      .row()
-      .text("⬅️ Voltar", "comprar_cc");
+        const tecladoCcFull = {
+  inline_keyboard: [
+    [
+      { text: "💳 Unitária", callback_data: "cc_full_unitaria" }
+    ],
+    [
+      {
+        text: "🏦 Pesquisar banco",
+        switch_inline_query_current_chat: "search_full bank "
+      },
+      { text: "🔐 Pesquisar BIN", callback_data: "cc_full_bin" }
+    ],
+    [
+      { text: "🏳️ Pesquisar bandeira", callback_data: "cc_full_bandeira" },
+      { text: "🔰 Pesquisar level", callback_data: "cc_full_level" }
+    ],
+    [
+      { text: "🌎 Pesquisar país", callback_data: "cc_full_pais" }
+    ],
+    [
+      { text: "⬅️ Voltar", callback_data: "comprar_cc" }
+    ]
+  ]
+};
 
     await ctx.editMessageText(
       "💳 Comprar Full (Com dados do titular) 💳\n\n" +
