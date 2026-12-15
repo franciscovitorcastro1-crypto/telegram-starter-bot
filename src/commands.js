@@ -705,24 +705,25 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       console.log("[INLINE RECEBIDO]:", ctx.inlineQuery.query);
       
         if (ctx.inlineQuery.query.trim().toLowerCase() === "divulgar") {
-    await ctx.answerInlineQuery([
-      {
-        type: "mpeg4_gif",
-        id: "portuga-store-divulgacao",
-        mpeg4_url: "https://files.catbox.moe/8khya5.mp4",
-        thumbnail_url: "https://files.catbox.moe/3ztpjy.jpg",
-        caption:
-          "‎Não perca mais tempo investindo em materiais que prometem muito e entregam pouco. Invista com confiança na ⚡PortugaccStoreBOT 🏆 e garanta a qualidade que você merece.\n\n" +
-          "Para fazer uma compra, clique no botão abaixo e aproveite.",
-        reply_markup: new InlineKeyboard().url(
-          "✅ Conhecer Store",
-          "https://t.me/PortugaFullStoreBot"
-        )
-      }
-    ], {
-      cache_time: 0,
-      is_personal: true
-    });
+    await ctx.answerInlineQuery(
+  [
+    {
+      type: "mpeg4_gif",
+      id: "portuga-store-divulgacao",
+      mpeg4_url: "https://files.catbox.moe/8khya5.mp4",
+      thumbnail_url: "https://files.catbox.moe/3ztpjy.jpg",
+      caption: "Sua divulgação aqui",
+      reply_markup: new InlineKeyboard().url(
+        "Conhecer Store",
+        "https://t.me/PortugaFullStoreBot"
+      )
+    }
+  ],
+  {
+    cache_time: 0,
+    is_personal: true
+  }
+ });
 
     return;
         }
