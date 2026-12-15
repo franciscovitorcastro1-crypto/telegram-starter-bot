@@ -547,15 +547,6 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   );
 });
 
-  await ctx.editMessageText(
-    "💳 CC\n\n" +
-    "Escolha uma opção do catálogo de demonstração.",
-    {
-      reply_markup: tecladoCc
-    }
-  );
-});
-
   bot.callbackQuery("cc_full_unitaria", async (ctx) => {
     await ctx.answerCallbackQuery();
 
