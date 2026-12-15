@@ -327,6 +327,8 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
 
       return "Sem numeração ✅";
     });
+
+ });
   
   // AFILIADO
 
