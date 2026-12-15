@@ -27,6 +27,24 @@ async function lerBanco() {
   }
 }
 
+function formatarLimiteTroca(minutos = 10) {
+  const limite = new Date(Date.now() + minutos * 60 * 1000);
+
+  const partes = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(limite);
+
+  const get = (tipo) => partes.find((p) => p.type === tipo)?.value || "00";
+  return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}:${get("second")}`;
+}
+
 let fila = Promise.resolve();
 
 function atualizarUsuario(id, alteracao) {
@@ -802,23 +820,22 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
         "Dados entregues: [informações completas do item / demonstração]"
     });
 
-    await ctx.editMessageText(
-      "✅ <b>COMPRA REALIZADA COM SUCESSO!</b>\n\n" +
-      `🏷️ Nível: ${item.nivel}\n` +
-      `💵 Valor pago: R$ ${formatarSaldo(item.preco)}\n` +
-      `💰 Novo saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
-      `💎 Pontos ganhos: +${PONTOS_POR_COMPRA}\n\n` +
-      "🧾 A compra e os detalhes já estão salvos no seu Histórico!",
-      {
-        parse_mode: "HTML",
-        reply_markup: new InlineKeyboard()
-          .text("💳 Ver histórico", "conta_historico")
-          .row()
-          .text("⬅️ Voltar", "cc_demo_unitaria")
-      }
-    );
+      const limiteTroca = formatarLimiteTroca(10);
+
+  const mensagemCompra =
+    `✅ Compra efetuada!\n` +
+    `- ${item.nivel}\n` +
+    `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
+    `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
+    `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA || 0).toFixed(2)}\n\n` +
+    `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
+
+    await ctx.editMessageText(mensagemCompra, {
+    reply_markup: new InlineKeyboard()
+      .text("⬅️ Voltar ao início", "inicio")
   });
 }
+});
 
 bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
   await ctx.answerCallbackQuery();
