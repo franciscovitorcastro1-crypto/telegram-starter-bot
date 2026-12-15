@@ -946,8 +946,8 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
         categoria: "CC Full Unitária",
         descricao: `Nível ${item.nivel}`,
         valor: item.preco,
-        pontos: PONTOS_POR_COMPRA,
-        detalhes:
+        : PONTOS_POR_COMPRA,
+        detalhepontoss:
           `Nível selecionado: ${item.nivel}\n` +
           `Valor cobrado: R$ ${formatarSaldo(item.preco)}\n` +
           "Dados entregues: [informações completas da CC Full / demonstração]"
@@ -963,12 +963,12 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
         `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA || 0).toFixed(2)}\n\n` +
         `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
 
-      await ctx.editMessageText(mensagemCompra, {
+            await ctx.editMessageText(mensagemCompra, {
         reply_markup: new InlineKeyboard()
           .text("⬅️ Voltar ao início", "voltar_inicio")
       });
     });
-       }
+   }
 
       const usuario = await registrarCompra(ctx.from.id, {
         categoria: "CC Full Unitária",
