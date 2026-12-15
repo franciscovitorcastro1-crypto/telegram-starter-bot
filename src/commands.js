@@ -106,7 +106,9 @@ function tecladoNotificacoes(ligado) {
   
 async function mostrarInicio(ctx) {
   const usuario = await buscarUsuario(ctx.from.id);
-
+const pontos = Number(usuario.pontos || 0);
+const valorPontos = pontos * 0.5;
+  
   const descricao =
     "👋 SEJA MUITO BEM-VINDO(A)!\n\n" +
     "🚀 Estamos felizes em receber você!\n\n" +
@@ -117,7 +119,7 @@ async function mostrarInicio(ctx) {
     "🏦 CARTEIRA:\n\n" +
     `├ 🆔 ID: ${ctx.from.id}\n` +
     `├ 💰 Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
-    `└ 💎 Pontos: ${usuario.pontos}\n\n` +
+    `` └💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos.toFixed(2).replace(".", ",")})\n\n` +
     `🔒 Resgate disponível a partir de ${MINIMO_RESGATE} pontos.`;
 
   await ctx.editMessageText(descricao, {
