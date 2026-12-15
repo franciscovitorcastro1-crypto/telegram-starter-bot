@@ -291,7 +291,7 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
     // HISTÓRICO
   
   bot.callbackQuery("conta_historico", async (ctx) => {
-    await ctx.answerCallbackQuery();
+        await ctx.answerCallbackQuery();
 
     const usuario = await buscarUsuario(ctx.from.id);
     const compras = Array.isArray(usuario.compras) ? usuario.compras.slice(0, 50) : [];
@@ -308,25 +308,17 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
       );
     }
 
-        const linhas = compras.map((c, index) =>
-      `━━━━━━━━━━━━━━━━━━\n` +
-      `<b>${index + 1}. ${c.categoria}</b> — ${c.descricao}\n` +
-      `├ 🧾 Código: <code>${c.id}</code>\n` +
-      `├ 🗓️ Data: ${c.data}\n` +
-      `├ 💵 Valor: R$ ${formatarSaldo(c.valor)}\n` +
-      `├ 💎 Pontos: +${c.pontos ?? PONTOS_POR_COMPRA}\n` +
-      `├ 💰 Saldo após compra: R$ ${formatarSaldo(c.saldoAposCompra ?? 0)}\n` +
-      `└ 📦 <b>Detalhes do item:</b>\n` +
-      `<code>${c.detalhes || "Não informado"}</code>`
-    );
+    const linhas = compras.map((c) => {
+      const dado = c.dados || c.item || c.detalhes || c.descricao || "Sem dados";
+      return `${dado} ✅`;
+    });
 
     const texto =
-      "💳 <b>Histórico de compras</b>\n" +
-      `- Consulte seu histórico de 50 últimas compras (${compras.length} registrada(s)):\n\n` +
-      linhas.join("\n\n");
+      "💳 Histórico de compras\n" +
+      "- Consulte seu histórico de 50 ultimas compras.\n\n" +
+      linhas.join("\n");
 
     await ctx.editMessageText(texto.slice(0, 4000), {
-      parse_mode: "HTML",
       reply_markup: new InlineKeyboard()
         .text("⬅️ Voltar", "conta")
     });
