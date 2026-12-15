@@ -507,7 +507,14 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   
 
   bot.callbackQuery("cc_simples", async (ctx) => {
+  bot.callbackQuery("cc_simples", async (ctx) => {
   await ctx.answerCallbackQuery();
+
+  const usuario = await buscarUsuario(ctx.from.id);
+
+  const saldo = formatarSaldo(usuario.saldo);
+  const pontos = Number(usuario.pontos || 0);
+  const valorPontos = formatarSaldo(pontos * 0.1);
 
   const tecladoCc = new InlineKeyboard()
     .text("💳 Unitária", "cc_demo_unitaria")
@@ -521,6 +528,24 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
     .text("🌎 Pesquisar país", "cc_demo_pais")
     .row()
     .text("⬅️ Voltar", "comprar_cc");
+
+  await ctx.editMessageText(
+    "💳 Comprar CC 💳\n\n" +
+    "⚠️ Compre apenas se você estiver de acordo com as regras:\n\n" +
+    "GARANTIMOS SOMENTE LIVE!\n" +
+    "NÃO GARANTIMOS A APROVAÇÃO\n" +
+    "NÃO GARANTIMOS SALDO\n\n" +
+    "- Escolha abaixo o produto que deseja comprar.\n\n" +
+    "━━━━━━━━━━━━━━━━━━\n\n" +
+    "🏦 Carteira:\n" +
+    ` ├ ID: ${ctx.from.id}\n` +
+    ` ├💰 Saldo: R$ ${saldo}\n` +
+    ` └💎 Pontos: ${formatarSaldo(pontos)} (~R$${valorPontos})`,
+    {
+      reply_markup: tecladoCc
+    }
+  );
+});
 
   await ctx.editMessageText(
     "💳 CC\n\n" +
