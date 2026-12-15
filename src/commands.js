@@ -1135,7 +1135,60 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
         `${infoComissao.idAfiliado}: +R$ ${formatarSaldo(infoComissao.comissao)}`;
     }
 
-    await ctx.reply(msg);
+        await ctx.reply(msg);
+  });
+
+  // AVISO PARA USUÁRIOS COM NOTIFICAÇÃO ATIVADA
+
+  bot.command("aviso", async (ctx) => {
+    if (ctx.from.id !== ID_DONO) {
+      return ctx.reply(
+        "⛔ Você não tem autorização para usar este comando."
+      );
+    }
+
+    const mensagemAviso = ctx.match?.trim();
+
+    if (!mensagemAviso) {
+      return ctx.reply(
+        "❌ Formato incorreto.\n\nUse: /aviso Sua mensagem aqui"
+      );
+    }
+
+    const banco = await lerBanco();
+    const idsUsuarios = Object.keys(banco);
+
+    let enviados = 0;
+    let puladosPorNotificacao = 0;
+    let falhas = 0;
+
+    for (const id of idsUsuarios) {
+      const dadosUsuario = banco[id];
+
+      if (dadosUsuario?.notificacoes === false) {
+        puladosPorNotificacao++;
+        continue;
+      }
+
+      try {
+        await ctx.api.sendMessage(
+          id,
+          "📢 <b>AVISO IMPORTANTE</b>\n\n" + mensagemAviso,
+          { parse_mode: "HTML" }
+        );
+        enviados++;
+      } catch {
+        falhas++;
+      }
+    }
+
+    await ctx.reply(
+      "✅ <b>Disparo concluído!</b>\n\n" +
+      `📨 Enviados: ${enviados}\n` +
+      `🔕 Pulados (notificação desligada): ${puladosPorNotificacao}\n` +
+      `⚠️ Falhas/bloqueios: ${falhas}`,
+      { parse_mode: "HTML" }
+    );
   });
 
   // AJUDA GERAL
