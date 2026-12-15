@@ -266,7 +266,7 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
     const linkAfiliado = `https://t.me/ptg_ccfuzil_bot?start=${idAfiliado}`;
 
     const tecladoAfiliado = new InlineKeyboard()
-  .switchInlineQueryCurrentChat("📄 Propagandas prontas", "divulgar")
+  .switchInlineCurrentChat("📄 Propagandas prontas", "divulgar")
   .row()
   .text("⬅️ Voltar", "conta");
     
