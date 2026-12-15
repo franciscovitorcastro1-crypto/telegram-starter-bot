@@ -72,6 +72,9 @@ async function registrarCompra(idUsuario, dadosCompra) {
       categoria: dadosCompra.categoria || "CC",
       descricao: dadosCompra.descricao || "Compra realizada",
       valor: valorLimpo,
+      pontos: dadosCompra.pontos ?? PONTOS_POR_COMPRA,
+      saldoAposCompra: usuario.saldo,
+      detalhes: dadosCompra.detalhes || "Sem detalhes extras registrados.",
       data: new Date().toLocaleString("pt-BR")
     });
 
@@ -283,11 +286,16 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
       );
     }
 
-    const linhas = compras.map((c, index) =>
-      `${index + 1}. <b>${c.categoria}</b> — ${c.descricao}\n` +
-      `   ├ 💵 Valor: R$ ${formatarSaldo(c.valor)}\n` +
-      `   ├ 🗓️ Data: ${c.data}\n` +
-      `   └ 🧾 Código: <code>${c.id}</code>`
+        const linhas = compras.map((c, index) =>
+      `━━━━━━━━━━━━━━━━━━\n` +
+      `<b>${index + 1}. ${c.categoria}</b> — ${c.descricao}\n` +
+      `├ 🧾 Código: <code>${c.id}</code>\n` +
+      `├ 🗓️ Data: ${c.data}\n` +
+      `├ 💵 Valor: R$ ${formatarSaldo(c.valor)}\n` +
+      `├ 💎 Pontos: +${c.pontos ?? PONTOS_POR_COMPRA}\n` +
+      `├ 💰 Saldo após compra: R$ ${formatarSaldo(c.saldoAposCompra ?? 0)}\n` +
+      `└ 📦 <b>Detalhes do item:</b>\n` +
+      `<code>${c.detalhes || "Não informado"}</code>`
     );
 
     const texto =
@@ -694,7 +702,10 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       categoria: "CC Full",
       descricao: "Unitária com dados (Demonstração)",
       valor: valorFull,
-      pontos: PONTOS_POR_COMPRA
+      pontos: PONTOS_POR_COMPRA,
+            detalhes:
+        "Dados entregues: [informações completas do item / código]\n" +
+        "Garantia / regras: conforme informado no ato da compra"
     });
 
     await ctx.editMessageText(
