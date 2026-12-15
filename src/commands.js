@@ -708,7 +708,7 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
         type: "mpeg4_gif",
         id: "portuga-store-divulgacao",
         mpeg4_url: "https://files.catbox.moe/8khya5.mp4",
-        thumbnail_url: "https://files.catbox.moe/w1784t.png",
+        thumbnail_url: "https://files.catbox.moe/3ztpjy.jpg",
         caption:
           "‎Não perca mais tempo investindo em materiais que prometem muito e entregam pouco. Invista com confiança na ⚡PortugaccStoreBOT 🏆 e garanta a qualidade que você merece.\n\n" +
           "Para fazer uma compra, clique no botão abaixo e aproveite.",
