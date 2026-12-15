@@ -499,24 +499,24 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
         switch_inline_query_current_chat: "search_full bank "
       },
       {
-  text: "🔐 Pesquisar BIN",
-  switch_inline_query_current_chat: "search_full bin "
-      }
-    ],
-    [
-      { 
-  text: "🏳️ Pesquisar bandeira",
-  switch_inline_query_current_chat: "search_full vendor "
-      }
-      {
-  text: "🔰 Pesquisar level",
-  switch_inline_query_current_chat: "search_full level "
+        text: "🔐 Pesquisar BIN",
+        switch_inline_query_current_chat: "search_full bin "
       }
     ],
     [
       {
-  text: "🌎 Pesquisar país",
-  switch_inline_query_current_chat: "search_full country "
+        text: "🏳️ Pesquisar bandeira",
+        switch_inline_query_current_chat: "search_full vendor "
+      },
+      {
+        text: "🔰 Pesquisar level",
+        switch_inline_query_current_chat: "search_full level "
+      }
+    ],
+    [
+      {
+        text: "🌎 Pesquisar país",
+        switch_inline_query_current_chat: "search_full country "
       }
     ],
     [
