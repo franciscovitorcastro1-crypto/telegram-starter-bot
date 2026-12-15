@@ -659,7 +659,7 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   };
 
   await ctx.editMessageText("💳 <b>CC Normal</b>\nEscolha uma opção:", {
-    parse_mode: "HTML",
+        parse_mode: "HTML",
     reply_markup: tecladoCc
   });
 });
@@ -707,54 +707,62 @@ const niveisCcUnitaria = {
 for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
   bot.callbackQuery(acao, async (ctx) => {
     await ctx.answerCallbackQuery();
-    
-      const usuarioAtual = await buscarUsuario(ctx.from.id);
 
-      if (Number(usuarioAtual.saldo || 0) < item.preco) {
-        return ctx.editMessageText(
-          "❌ <b>Saldo insuficiente!</b>\n\n" +
-          `🏷️ Nível: ${item.nivel}\n` +
-          `💵 Valor: R$ ${formatarSaldo(item.preco)}\n` +
-          `💰 Seu saldo: R$ ${formatarSaldo(usuarioAtual.saldo || 0)}`,
-          {
-            parse_mode: "HTML",
-            reply_markup: new InlineKeyboard()
-              .text("💰 Adicionar saldo", "saldo")
-              .row()
-              .text("⬅️ Voltar", "cc_demo_unitaria")
-          }
-        );
-      }
+    const usuarioAtual = await buscarUsuario(ctx.from.id);
 
-      const usuario = await registrarCompra(ctx.from.id, {
-        categoria: "CC Unitária",
-        descricao: `Nível ${item.nivel}`,
-        valor: item.preco,
-        pontos: PONTOS_POR_COMPRA,
-        detalhes:
-          `Nível selecionado: ${item.nivel}\n` +
-          `Valor cobrado: R$ ${formatarSaldo(item.preco)}\n` +
-          "Dados entregues: [informações completas do item / demonstração]"
-      });
-
-      await ctx.editMessageText(
-        "✅ <b>COMPRA REALIZADA COM SUCESSO!</b>\n\n" +
+    if (Number(usuarioAtual.saldo || 0) < item.preco) {
+      return ctx.editMessageText(
+        "❌ <b>Saldo insuficiente!</b>\n\n" +
         `🏷️ Nível: ${item.nivel}\n` +
-        `💵 Valor pago: R$ ${formatarSaldo(item.preco)}\n` +
-        `💰 Novo saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
-        `💎 Pontos ganhos: +${PONTOS_POR_COMPRA}\n\n` +
-        "🧾 A compra e os detalhes já estão salvos no seu Histórico!",
+        `💵 Valor: R$ ${formatarSaldo(item.preco)}\n` +
+        `💰 Seu saldo: R$ ${formatarSaldo(usuarioAtual.saldo || 0)}`,
         {
           parse_mode: "HTML",
           reply_markup: new InlineKeyboard()
-            .text("💳 Ver histórico", "conta_historico")
+            .text("💰 Adicionar saldo", "saldo")
             .row()
             .text("⬅️ Voltar", "cc_demo_unitaria")
         }
       );
+    }
+
+    const usuario = await registrarCompra(ctx.from.id, {
+      categoria: "CC Unitária",
+      descricao: `Nível ${item.nivel}`,
+      valor: item.preco,
+      pontos: PONTOS_POR_COMPRA,
+      detalhes:
+        `Nível selecionado: ${item.nivel}\n` +
+        `Valor cobrado: R$ ${formatarSaldo(item.preco)}\n` +
+        "Dados entregues: [informações completas do item / demonstração]"
     });
-  }
-  
+
+    await ctx.editMessageText(
+      "✅ <b>COMPRA REALIZADA COM SUCESSO!</b>\n\n" +
+      `🏷️ Nível: ${item.nivel}\n` +
+      `💵 Valor pago: R$ ${formatarSaldo(item.preco)}\n` +
+      `💰 Novo saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
+      `💎 Pontos ganhos: +${PONTOS_POR_COMPRA}\n\n` +
+      "🧾 A compra e os detalhes já estão salvos no seu Histórico!",
+      {
+        parse_mode: "HTML",
+        reply_markup: new InlineKeyboard()
+          .text("💳 Ver histórico", "conta_historico")
+          .row()
+          .text("⬅️ Voltar", "cc_demo_unitaria")
+      }
+    );
+  });
+}
+
+bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
+  await ctx.answerCallbackQuery();
+
+  const usuario = await buscarUsuario(ctx.from.id);
+  const saldo = formatarSaldo(usuario.saldo || 0);
+  const pontos = Number(usuario.pontos || 0);
+  const valorPontos = formatarSaldo(pontos * 0.1);
+
   await ctx.editMessageText(
     "💳 Comprar CC 💳\n\n" +
     "⚠️ Compre apenas se você estiver de acordo com as regras:\n\n" +
