@@ -279,7 +279,8 @@ await ctx.editMessageText(
   {
     reply_markup: tecladoVoltarConta()
   }
-);
+ );
+});
     
   // TROCAR PONTOS
 
