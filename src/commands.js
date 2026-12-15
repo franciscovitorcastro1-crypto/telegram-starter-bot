@@ -613,13 +613,24 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   
 
   bot.callbackQuery("cc_simples", async (ctx) => {
+  bot.callbackQuery("cc_simples", async (ctx) => {
   await ctx.answerCallbackQuery();
 
   const usuario = await buscarUsuario(ctx.from.id);
 
-  const saldo = formatarSaldo(usuario.saldo);
+  const saldo = formatarSaldo(usuario.saldo || 0);
   const pontos = Number(usuario.pontos || 0);
   const valorPontos = formatarSaldo(pontos * 0.1);
+
+  const textoCcSimples =
+    "💳 <b>Comprar CC</b> 💳\n\n" +
+    "⚠️ <b>GARANTIMOS APENAS A LIVE DO CARTAO, NAO GARANTIMOS APROVAÇÃO</b>⚡👍\n\n" +
+    "♻️<b>TROCA SÓ OCORRE CASO DER PROBLEMA FALANDO QUE NÃO TEM SALDO.</b>\n\n" +
+    "❌ <b>NÃO ACEITAMOS PRINT!</b>\n" +
+    "✅ <b>APENAS VIDEO!</b>\n\n" +
+    "<b>Suporte:</b>\n" +
+    "💬 @tropadoportuga171\n\n" +
+    "- Escolha abaixo o produto que deseja comprar.";
 
   const tecladoCc = {
     inline_keyboard: [
@@ -658,8 +669,8 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
     ]
   };
 
-  await ctx.editMessageText("💳 <b>CC Normal</b>\nEscolha uma opção:", {
-        parse_mode: "HTML",
+  await ctx.editMessageText(textoCcSimples, {
+    parse_mode: "HTML",
     reply_markup: tecladoCc
   });
 });
@@ -672,15 +683,15 @@ bot.callbackQuery("cc_demo_unitaria", async (ctx) => {
   const pontos = Number(usuario.pontos || 0);
   const valorPontos = formatarSaldo(pontos * 0.5);
 
-  const textoCcUnitaria =
-    "💳 <b>Comprar CC Unitária (CC Normal)</b>\n" +
-    "- Selecione o nivel da CC desejada.\n" +
-    "⚠️ <i>CC Normal (não é CC Full): garantia somente LIVE, sem garantia de saldo ou aprovação.</i>\n\n" +
+    const textoCcUnitaria =
+    "💳 <b>Comprar CC Unitária (CC)</b>\n" +
+    "- Selecione o nivel da CC desejada.\n\n\n" +
+    `⚠️ <i>CC Normal (não é CC Full): garantia somente LIVE, sem garantia de saldo ou aprovação.</i>\n\n\n` +
     "🏦 <b>Carteira:</b>\n" +
     `├ 🆔 ID: ${ctx.from.id}\n` +
     `├ 💰 Saldo: R$ ${saldo}\n` +
     `└ 💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`;
-
+  
   const tecladoCcUnitaria = new InlineKeyboard()
     .text("BLACK | R$ 40", "comprar_cc_black").text("INFINITE | R$ 40", "comprar_cc_infinite").row()
     .text("SIGNATURE | R$ 40", "comprar_cc_signature").text("STANDARD | R$ 20", "comprar_cc_standard").row()
