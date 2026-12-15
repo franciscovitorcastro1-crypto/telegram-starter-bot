@@ -175,7 +175,7 @@ async function mostrarConta(ctx) {
     "🏦 CARTEIRA:\n\n" +
     `├ 🆔 ID: ${ctx.from.id}\n` +
     `├ 💰 Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
-    `└ 💎 Pontos: ${usuario.pontos}\n\n` +
+    `└ 💎 Pontos: ${Number(usuario.pontos || 0).toFixed(2).replace(".", ",")} (~R$${(Number(usuario.pontos || 0) * 0.5).toFixed(2).replace(".", ",")})\n\n` +
     "━━━━━━━━━━━━━━━━━━\n\n" +
     (usuario.pontos >= MINIMO_RESGATE
       ? "✅ Você atingiu o mínimo de pontos para solicitar um resgate de demonstração."
