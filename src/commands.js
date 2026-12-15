@@ -507,7 +507,6 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   
 
   bot.callbackQuery("cc_simples", async (ctx) => {
-  bot.callbackQuery("cc_simples", async (ctx) => {
   await ctx.answerCallbackQuery();
 
   const usuario = await buscarUsuario(ctx.from.id);
