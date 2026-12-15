@@ -263,7 +263,7 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
     const indicadosDepositantes = referidos.filter(([, u]) => u.primeiroDepositoPago).length;
     const totalComissao = arredondarCentavos(banco[idAfiliado]?.comissaoAfiliado || 0);
 
-    const linkAfiliado = `https://t.me/ptg_ccfuzil_bot?start=${idAfiliado}`;
+    const linkAfiliado = `https://t.me/PortugaFullStoreBot?start=${idAfiliado}`;
 
     const tecladoAfiliado = {
   inline_keyboard: [
