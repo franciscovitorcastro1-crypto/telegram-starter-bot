@@ -47,6 +47,10 @@ async function main() {
     process.exit(1)
   }
   console.log(`[bot] logged in as @${me.username} (${mode} mode)`)
+    await bot.api.setMyCommands([
+    { command: "start", description: "Iniciar o bot" },
+    { command: "pix", description: "Adicionar saldo" }
+  ]);
 
   if (mode === "webhook") {
     const url = (process.env.WEBHOOK_URL || "").trim().replace(/\/$/, "")
