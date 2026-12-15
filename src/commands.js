@@ -308,29 +308,25 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
       );
     }
 
-        const linhas = compras.map((c) => {
+            const linhas = compras.map((c) => {
       const bruto = String(c.dados || c.numero || c.card || c.detalhes || c.descricao || "");
 
-      // Se já tiver uma linha tipo 6504226472504579|08|2028|209, pega ela
-      const matchPipe = bruto.match(/\b\d{12,19}(?:\|[^\s\n]+){1,5}\b/);
-      if (matchPipe) {
-        return `${matchPipe[0]} ✅`;
+      const linhaComPipe = bruto
+        .split("\n")
+        .map((parte) => parte.trim())
+        .find((parte) => parte.includes("|") && /\d{6,}/.test(parte));
+
+      if (linhaComPipe) {
+        return `${linhaComPipe} ✅`;
       }
 
-      // Se vier depois de "Dados entregues:", pega só o que vem depois
-      const depoisDados = bruto.includes("Dados entregues:")
-        ? bruto.split("Dados entregues:")[1].split("\n")[0].trim()
-        : bruto.split("\n")[0].trim();
+      const soNumeros = bruto.replace(/\D+/g, "");
+      if (soNumeros.length >= 6) {
+        return `${soNumeros} ✅`;
+      }
 
-      // Remove textos descritivos conhecidos e deixa só números / separadores / código
-      const limpo = depoisDados
-        .replace(/Nível selecionado:.*|Valor cobrado:.*|Garantia \/ regras:.*|Unitária com dados.*|\[informações completas.*?\]/gi, "")
-        .replace(/[^0-9|/\-\s]/g, "")
-        .trim();
-
-      return `${limpo || "Sem numeração"} ✅`;
+      return "Sem numeração ✅";
     });
-  });
   
   // AFILIADO
 
