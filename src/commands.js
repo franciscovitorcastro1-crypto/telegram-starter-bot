@@ -942,12 +942,12 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
         );
       }
 
-      const usuario = await registrarCompra(ctx.from.id, {
+            const usuario = await registrarCompra(ctx.from.id, {
         categoria: "CC Full Unitária",
         descricao: `Nível ${item.nivel}`,
         valor: item.preco,
-        : PONTOS_POR_COMPRA,
-        detalhepontoss:
+        pontos: PONTOS_POR_COMPRA,
+        detalhes:
           `Nível selecionado: ${item.nivel}\n` +
           `Valor cobrado: R$ ${formatarSaldo(item.preco)}\n` +
           "Dados entregues: [informações completas da CC Full / demonstração]"
