@@ -504,11 +504,20 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       }
     ],
     [
-      { text: "🏳️ Pesquisar bandeira", callback_data: "cc_full_bandeira" },
-      { text: "🔰 Pesquisar level", callback_data: "cc_full_level" }
+      { 
+  text: "🏳️ Pesquisar bandeira",
+  switch_inline_query_current_chat: "search_full vendor "
+      }
+      {
+  text: "🔰 Pesquisar level",
+  switch_inline_query_current_chat: "search_full level "
+      }
     ],
     [
-      { text: "🌎 Pesquisar país", callback_data: "cc_full_pais" }
+      {
+  text: "🌎 Pesquisar país",
+  switch_inline_query_current_chat: "search_full country "
+      }
     ],
     [
       { text: "⬅️ Voltar", callback_data: "comprar_cc" }
