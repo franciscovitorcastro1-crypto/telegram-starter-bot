@@ -622,86 +622,92 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   const valorPontos = formatarSaldo(pontos * 0.1);
 
   const tecladoCc = {
-  inline_keyboard: [
-    [
-      { text: "💳 Unitária", callback_data: "cc_demo_unitaria" }
-    ],
-    [
-      {
-        text: "🏦 Pesquisar banco",
-        switch_inline_query_current_chat: "bank "
-      },
-      {
-        text: "🔐 Pesquisar BIN",
-        switch_inline_query_current_chat: "bin "
-      }
-    ],
-    [
-      {
-        text: "🏳️ Pesquisar bandeira",
-        switch_inline_query_current_chat: "vendor "
-      },
-      {
-        text: "🔰 Pesquisar level",
-        switch_inline_query_current_chat: "level "
-      }
-    ],
-    [
-      {
-        text: "🌎 Pesquisar país",
-        switch_inline_query_current_chat: "country "
-      }
-    ],
-    [
-      { text: "⬅️ Voltar", callback_data: "comprar_cc" }
+    inline_keyboard: [
+      [
+        { text: "💳 Unitária", callback_data: "cc_demo_unitaria" }
+      ],
+      [
+        {
+          text: "🏦 Pesquisar banco",
+          switch_inline_query_current_chat: "bank "
+        },
+        {
+          text: "🔐 Pesquisar BIN",
+          switch_inline_query_current_chat: "bin "
+        }
+      ],
+      [
+        {
+          text: "🏳️ Pesquisar bandeira",
+          switch_inline_query_current_chat: "vendor "
+        },
+        {
+          text: "🔰 Pesquisar level",
+          switch_inline_query_current_chat: "level "
+        }
+      ],
+      [
+        {
+          text: "🌎 Pesquisar país",
+          switch_inline_query_current_chat: "country "
+        }
+      ],
+      [
+        { text: "⬅️ Voltar", callback_data: "comprar_cc" }
+      ]
     ]
-  ]
-};
-
-      bot.callbackQuery("cc_demo_unitaria", async (ctx) => {
-    await ctx.answerCallbackQuery();
-
-    const usuario = await buscarUsuario(ctx.from.id);
-    const saldo = formatarSaldo(usuario.saldo || 0);
-    const pontos = Number(usuario.pontos || 0);
-    const valorPontos = formatarSaldo(pontos * 0.5);
-
-        const textoCcUnitaria =
-      "💳 <b>Comprar CC Unitária (CC Normal)</b>\n" +
-      "- Selecione o nivel da CC desejada.\n" +
-      "⚠️ <i>CC Normal (não é CC Full): garantia somente LIVE, sem garantia de saldo ou aprovação.</i>\n\n" +
-      "🏦 <b>Carteira:</b>\n" +
-      `├ 🆔 ID: ${ctx.from.id}\n` +
-      `├ 💰 Saldo: R$ ${saldo}\n` +
-      `└ 💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`;
-
-    const tecladoCcUnitaria = new InlineKeyboard()
-      .text("BLACK | R$ 40", "comprar_cc_black").text("INFINITE | R$ 40", "comprar_cc_infinite").row()
-      .text("SIGNATURE | R$ 40", "comprar_cc_signature").text("STANDARD | R$ 20", "comprar_cc_standard").row()
-      .text("GOLD | R$ 20", "comprar_cc_gold").text("AMEX | R$ 20", "comprar_cc_amex").row()
-      .text("PRÉ-PAGO | R$ 8", "comprar_cc_prepago").row()
-      .text("⬅️ Voltar", "cc_simples");
-
-    await ctx.editMessageText(textoCcUnitaria, {
-      parse_mode: "HTML",
-      reply_markup: tecladoCcUnitaria
-    });
-  });
-
-  const niveisCcUnitaria = {
-    comprar_cc_black: { nivel: "BLACK", preco: 40 },
-    comprar_cc_infinite: { nivel: "INFINITE", preco: 40 },
-    comprar_cc_signature: { nivel: "SIGNATURE", preco: 40 },
-    comprar_cc_standard: { nivel: "STANDARD", preco: 20 },
-    comprar_cc_gold: { nivel: "GOLD", preco: 20 },
-    comprar_cc_amex: { nivel: "AMEX", preco: 20 },
-    comprar_cc_prepago: { nivel: "PRÉ-PAGO", preco: 8 }
   };
 
-  for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
-    bot.callbackQuery(acao, async (ctx) => {
-      await ctx.answerCallbackQuery();
+  await ctx.editMessageText("💳 <b>CC Normal</b>\nEscolha uma opção:", {
+    parse_mode: "HTML",
+    reply_markup: tecladoCc
+  });
+});
 
+bot.callbackQuery("cc_demo_unitaria", async (ctx) => {
+  await ctx.answerCallbackQuery();
+
+  const usuario = await buscarUsuario(ctx.from.id);
+  const saldo = formatarSaldo(usuario.saldo || 0);
+  const pontos = Number(usuario.pontos || 0);
+  const valorPontos = formatarSaldo(pontos * 0.5);
+
+  const textoCcUnitaria =
+    "💳 <b>Comprar CC Unitária (CC Normal)</b>\n" +
+    "- Selecione o nivel da CC desejada.\n" +
+    "⚠️ <i>CC Normal (não é CC Full): garantia somente LIVE, sem garantia de saldo ou aprovação.</i>\n\n" +
+    "🏦 <b>Carteira:</b>\n" +
+    `├ 🆔 ID: ${ctx.from.id}\n` +
+    `├ 💰 Saldo: R$ ${saldo}\n` +
+    `└ 💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`;
+
+  const tecladoCcUnitaria = new InlineKeyboard()
+    .text("BLACK | R$ 40", "comprar_cc_black").text("INFINITE | R$ 40", "comprar_cc_infinite").row()
+    .text("SIGNATURE | R$ 40", "comprar_cc_signature").text("STANDARD | R$ 20", "comprar_cc_standard").row()
+    .text("GOLD | R$ 20", "comprar_cc_gold").text("AMEX | R$ 20", "comprar_cc_amex").row()
+    .text("PRÉ-PAGO | R$ 8", "comprar_cc_prepago").row()
+    .text("⬅️ Voltar", "cc_simples");
+
+  await ctx.editMessageText(textoCcUnitaria, {
+    parse_mode: "HTML",
+    reply_markup: tecladoCcUnitaria
+  });
+});
+
+const niveisCcUnitaria = {
+  comprar_cc_black: { nivel: "BLACK", preco: 40 },
+  comprar_cc_infinite: { nivel: "INFINITE", preco: 40 },
+  comprar_cc_signature: { nivel: "SIGNATURE", preco: 40 },
+  comprar_cc_standard: { nivel: "STANDARD", preco: 20 },
+  comprar_cc_gold: { nivel: "GOLD", preco: 20 },
+  comprar_cc_amex: { nivel: "AMEX", preco: 20 },
+  comprar_cc_prepago: { nivel: "PRÉ-PAGO", preco: 8 }
+};
+
+for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
+  bot.callbackQuery(acao, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    
       const usuarioAtual = await buscarUsuario(ctx.from.id);
 
       if (Number(usuarioAtual.saldo || 0) < item.preco) {
