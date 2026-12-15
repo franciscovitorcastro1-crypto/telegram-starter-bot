@@ -611,8 +611,6 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
     );
   });
   
-
-  bot.callbackQuery("cc_simples", async (ctx) => {
   bot.callbackQuery("cc_simples", async (ctx) => {
   await ctx.answerCallbackQuery();
 
@@ -721,21 +719,21 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
 
     const usuarioAtual = await buscarUsuario(ctx.from.id);
 
-    if (Number(usuarioAtual.saldo || 0) < item.preco) {
-      return ctx.editMessageText(
-        "❌ <b>Saldo insuficiente!</b>\n\n" +
-        `🏷️ Nível: ${item.nivel}\n` +
-        `💵 Valor: R$ ${formatarSaldo(item.preco)}\n` +
-        `💰 Seu saldo: R$ ${formatarSaldo(usuarioAtual.saldo || 0)}`,
-        {
-          parse_mode: "HTML",
-          reply_markup: new InlineKeyboard()
-            .text("💰 Adicionar saldo", "saldo")
-            .row()
-            .text("⬅️ Voltar", "cc_demo_unitaria")
-        }
-      );
-    }
+          if (Number(usuarioAtual.saldo || 0) < item.preco) {
+        return ctx.editMessageText(
+          "❌ <b>Saldo insuficiente!</b>\n\n" +
+          `🏷️ Nível: ${item.nivel}\n` +
+          `💵 Valor: R$ ${formatarSaldo(item.preco)}\n` +
+          `💰 Seu saldo: R$ ${formatarSaldo(usuarioAtual.saldo || 0)}`,
+          {
+            parse_mode: "HTML",
+            reply_markup: new InlineKeyboard()
+              .text("💰 Adicionar saldo", "saldo")
+              .row()
+              .text("⬅️ Voltar", "cc_demo_unitaria")
+          }
+        );
+      }
 
     const usuario = await registrarCompra(ctx.from.id, {
       categoria: "CC Unitária",
