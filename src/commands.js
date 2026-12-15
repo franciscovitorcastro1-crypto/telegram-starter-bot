@@ -579,16 +579,31 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   });
 
       bot.callbackQuery("cc_full_banco", async (ctx) => {
-    await ctx.answerCallbackQuery();
+  await ctx.answerCallbackQuery();
 
-    await ctx.editMessageText(
-      "🏦 Pesquisar banco\n\n" +
-      "Pesquisa por banco em modo de demonstração.",
-      {
-        reply_markup: new InlineKeyboard().text("⬅️ Voltar", "cc_full")
+  await ctx.editMessageText(
+    "🏦 Pesquisar banco\n\n" +
+    "Digite o banco que deseja pesquisar na barra inline.",
+    {
+      reply_markup: {
+        inline_keyboard: [
+          [
+            {
+              text: "🏦 Pesquisar banco",
+              switch_inline_query_current_chat: "search_full bank "
+            }
+          ],
+          [
+            {
+              text: "⬅️ Voltar",
+              callback_data: "cc_full"
+            }
+          ]
+        ]
       }
-    );
-  });
+    }
+  );
+});
 
   bot.callbackQuery("cc_full_bin", async (ctx) => {
     await ctx.answerCallbackQuery();
