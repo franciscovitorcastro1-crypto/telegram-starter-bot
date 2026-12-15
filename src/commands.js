@@ -676,54 +676,113 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   );
 });
 
-    bot.callbackQuery("cc_full_unitaria", async (ctx) => {
+      bot.callbackQuery("cc_full_unitaria", async (ctx) => {
     await ctx.answerCallbackQuery();
 
-    const valorFull = 25.00;
-    const usuarioAtual = await buscarUsuario(ctx.from.id);
+    const usuario = await buscarUsuario(ctx.from.id);
+    const saldo = formatarSaldo(usuario.saldo || 0);
+    const pontos = Number(usuario.pontos || 0);
+    const valorPontos = formatarSaldo(pontos * 0.5);
 
-    if (Number(usuarioAtual.saldo || 0) < valorFull) {
-      return ctx.editMessageText(
-        "❌ <b>Saldo insuficiente!</b>\n\n" +
-        `💵 Valor do item: R$ ${formatarSaldo(valorFull)}\n` +
-        `💰 Seu saldo atual: R$ ${formatarSaldo(usuarioAtual.saldo || 0)}\n\n` +
-        "Adicione saldo para concluir a compra.",
+    const textoUnitaria =
+      "💳 <b>Comprar CC Unitária</b>\n" +
+      "- Selecione o nivel da CC desejada.\n\n" +
+      "🏦 <b>Carteira:</b>\n" +
+      `├ 🆔 ID: ${ctx.from.id}\n` +
+      `├ 💰 Saldo: R$ ${saldo}\n` +
+      `└ 💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})\n\n` +
+      "🏷️ <b>Tabela de Preços</b>\n" +
+      "BUSINESS - R$ 30\n" +
+      "CLASSIC - R$ 30\n" +
+      "CORPORATE - R$ 30\n" +
+      "ELECTRON - R$ 35\n" +
+      "ELO - R$ 30\n" +
+      "GOLD - R$ 30\n" +
+      "INDEFINIDO - R$ 35\n" +
+      "NUBANK GOLD - R$ 30\n" +
+      "PLATINUM - R$ 45\n" +
+      "PREPAID - R$ 30\n" +
+      "STANDARD - R$ 30";
+
+    const tecladoUnitaria = new InlineKeyboard()
+      .text("BUSINESS | R$ 30", "comprar_unit_business").text("CLASSIC | R$ 30", "comprar_unit_classic").row()
+      .text("CORPORATE | R$ 30", "comprar_unit_corporate").text("ELECTRON | R$ 35", "comprar_unit_electron").row()
+      .text("ELO | R$ 30", "comprar_unit_elo").text("GOLD | R$ 30", "comprar_unit_gold").row()
+      .text("INDEFINIDO | R$ 35", "comprar_unit_indefinido").text("NUBANK GOLD | R$ 30", "comprar_unit_nubank_gold").row()
+      .text("PLATINUM | R$ 45", "comprar_unit_platinum").text("PREPAID | R$ 30", "comprar_unit_prepaid").row()
+      .text("STANDARD | R$ 30", "comprar_unit_standard").row()
+      .text("⬅️ Voltar", "cc_full");
+
+    await ctx.editMessageText(textoUnitaria, {
+      parse_mode: "HTML",
+      reply_markup: tecladoUnitaria
+    });
+  });
+
+  const niveisUnitaria = {
+    comprar_unit_business: { nivel: "BUSINESS", preco: 30 },
+    comprar_unit_classic: { nivel: "CLASSIC", preco: 30 },
+    comprar_unit_corporate: { nivel: "CORPORATE", preco: 30 },
+    comprar_unit_electron: { nivel: "ELECTRON", preco: 35 },
+    comprar_unit_elo: { nivel: "ELO", preco: 30 },
+    comprar_unit_gold: { nivel: "GOLD", preco: 30 },
+    comprar_unit_indefinido: { nivel: "INDEFINIDO", preco: 35 },
+    comprar_unit_nubank_gold: { nivel: "NUBANK GOLD", preco: 30 },
+    comprar_unit_platinum: { nivel: "PLATINUM", preco: 45 },
+    comprar_unit_prepaid: { nivel: "PREPAID", preco: 30 },
+    comprar_unit_standard: { nivel: "STANDARD", preco: 30 }
+  };
+
+  for (const [acao, item] of Object.entries(niveisUnitaria)) {
+    bot.callbackQuery(acao, async (ctx) => {
+      await ctx.answerCallbackQuery();
+
+      const usuarioAtual = await buscarUsuario(ctx.from.id);
+
+      if (Number(usuarioAtual.saldo || 0) < item.preco) {
+        return ctx.editMessageText(
+          "❌ <b>Saldo insuficiente!</b>\n\n" +
+          `🏷️ Nível: ${item.nivel}\n` +
+          `💵 Valor: R$ ${formatarSaldo(item.preco)}\n` +
+          `💰 Seu saldo: R$ ${formatarSaldo(usuarioAtual.saldo || 0)}`,
+          {
+            parse_mode: "HTML",
+            reply_markup: new InlineKeyboard()
+              .text("💰 Adicionar saldo", "saldo")
+              .row()
+              .text("⬅️ Voltar", "cc_full_unitaria")
+          }
+        );
+      }
+
+      const usuario = await registrarCompra(ctx.from.id, {
+        categoria: "CC Full Unitária",
+        descricao: `Nível ${item.nivel}`,
+        valor: item.preco,
+        pontos: PONTOS_POR_COMPRA,
+        detalhes:
+          `Nível selecionado: ${item.nivel}\n` +
+          `Valor cobrado: R$ ${formatarSaldo(item.preco)}\n` +
+          "Dados entregues: [informações completas do item / demonstração]"
+      });
+
+      await ctx.editMessageText(
+        "✅ <b>COMPRA REALIZADA COM SUCESSO!</b>\n\n" +
+        `🏷️ Nível: ${item.nivel}\n` +
+        `💵 Valor pago: R$ ${formatarSaldo(item.preco)}\n` +
+        `💰 Novo saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
+        `💎 Pontos ganhos: +${PONTOS_POR_COMPRA}\n\n" +
+        "🧾 A compra e os detalhes já estão salvos no seu Histórico!",
         {
           parse_mode: "HTML",
           reply_markup: new InlineKeyboard()
-            .text("💰 Adicionar saldo", "saldo")
+            .text("💳 Ver histórico", "conta_historico")
             .row()
-            .text("⬅️ Voltar", "cc_full")
+            .text("⬅️ Voltar", "cc_full_unitaria")
         }
       );
-    }
-
-    const usuario = await registrarCompra(ctx.from.id, {
-      categoria: "CC Full",
-      descricao: "Unitária com dados (Demonstração)",
-      valor: valorFull,
-      pontos: PONTOS_POR_COMPRA,
-            detalhes:
-        "Dados entregues: [informações completas do item / código]\n" +
-        "Garantia / regras: conforme informado no ato da compra"
     });
-
-    await ctx.editMessageText(
-      "✅ <b>COMPRA REALIZADA COM SUCESSO!</b>\n\n" +
-      "📦 Produto: CC Full • Unitária\n" +
-      `💵 Valor pago: R$ ${formatarSaldo(valorFull)}\n` +
-      `💰 Novo saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
-      `💎 Pontos ganhos: +${PONTOS_POR_COMPRA}\n\n` +
-      "🧾 Sua compra já está salva no seu Histórico!",
-      {
-        parse_mode: "HTML",
-        reply_markup: new InlineKeyboard()
-          .text("💳 Ver histórico", "conta_historico")
-          .row()
-          .text("⬅️ Voltar", "cc_full")
-      }
-    );
-  });
+  }
 
       bot.callbackQuery("cc_full_banco", async (ctx) => {
   await ctx.answerCallbackQuery();
