@@ -153,6 +153,7 @@ const valorPontos = pontos * 0.5;
     `├ 🆔 ID: ${ctx.from.id}\n` +
     `├ 💰 Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
     `└ 💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos.toFixed(2).replace(".", ",")})\n` +
+    
     `🔒 Resgate disponível a partir de ${MINIMO_RESGATE} pontos.`;
 
   await ctx.editMessageText(descricao, {
