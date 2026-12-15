@@ -755,7 +755,7 @@ bot.callbackQuery("cc_demo_unitaria", async (ctx) => {
   const pontos = Number(usuario.pontos || 0);
   const valorPontos = formatarSaldo(pontos * 0.5);
 
-    const textoCcUnitaria =
+  const textoCcUnitaria =
     "💳 <b>Comprar CC Unitária (CC)</b>\n" +
     "- Selecione o nivel da CC desejada.\n\n\n" +
     `⚠️ <i>CC Normal (não é CC Full): garantia somente LIVE, sem garantia de saldo ou aprovação.</i>\n\n\n` +
@@ -763,7 +763,7 @@ bot.callbackQuery("cc_demo_unitaria", async (ctx) => {
     `├ 🆔 ID: ${ctx.from.id}\n` +
     `├ 💰 Saldo: R$ ${saldo}\n` +
     `└ 💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`;
-  
+
   const tecladoCcUnitaria = new InlineKeyboard()
     .text("BLACK | R$ 40", "comprar_cc_black").text("INFINITE | R$ 40", "comprar_cc_infinite").row()
     .text("SIGNATURE | R$ 40", "comprar_cc_signature").text("STANDARD | R$ 20", "comprar_cc_standard").row()
@@ -793,21 +793,21 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
 
     const usuarioAtual = await buscarUsuario(ctx.from.id);
 
-          if (Number(usuarioAtual.saldo || 0) < item.preco) {
-        return ctx.editMessageText(
-          "❌ <b>Saldo insuficiente!</b>\n\n" +
-          `🏷️ Nível: ${item.nivel}\n` +
-          `💵 Valor: R$ ${formatarSaldo(item.preco)}\n` +
-          `💰 Seu saldo: R$ ${formatarSaldo(usuarioAtual.saldo || 0)}`,
-          {
-            parse_mode: "HTML",
-            reply_markup: new InlineKeyboard()
-              .text("💰 Adicionar saldo", "saldo")
-              .row()
-              .text("⬅️ Voltar", "cc_demo_unitaria")
-          }
-        );
-      }
+    if (Number(usuarioAtual.saldo || 0) < item.preco) {
+      return ctx.editMessageText(
+        "❌ <b>Saldo insuficiente!</b>\n\n" +
+        `🏷️ Nível: ${item.nivel}\n` +
+        `💵 Valor: R$ ${formatarSaldo(item.preco)}\n` +
+        `💰 Seu saldo: R$ ${formatarSaldo(usuarioAtual.saldo || 0)}`,
+        {
+          parse_mode: "HTML",
+          reply_markup: new InlineKeyboard()
+            .text("💰 Adicionar saldo", "saldo")
+            .row()
+            .text("⬅️ Voltar", "cc_demo_unitaria")
+        }
+      );
+    }
 
     const usuario = await registrarCompra(ctx.from.id, {
       categoria: "CC Unitária",
@@ -820,22 +820,22 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
         "Dados entregues: [informações completas do item / demonstração]"
     });
 
-      const limiteTroca = formatarLimiteTroca(10);
+    const limiteTroca = formatarLimiteTroca(10);
 
     const mensagemCompra =
-    `✅ Compra efetuada!\n` +
-    `- ${item.nivel}\n` +
-    `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
-    `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
-    `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA || 0).toFixed(2)}\n\n` +
-    `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
+      `✅ Compra efetuada!\n` +
+      `- ${item.nivel}\n` +
+      `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
+      `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
+      `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA || 0).toFixed(2)}\n\n` +
+      `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
 
-  await ctx.editMessageText(mensagemCompra, {
-    reply_markup: new InlineKeyboard()
-      .text("⬅️ Voltar ao início", "inicio")
+    await ctx.editMessageText(mensagemCompra, {
+      reply_markup: new InlineKeyboard()
+        .text("⬅️ Voltar ao início", "inicio")
+    });
   });
-  }
-});
+}      
 
 bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
   await ctx.answerCallbackQuery();
