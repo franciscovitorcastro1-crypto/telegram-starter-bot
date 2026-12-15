@@ -507,17 +507,29 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   
 
   bot.callbackQuery("cc_simples", async (ctx) => {
-    await ctx.answerCallbackQuery();
+  await ctx.answerCallbackQuery();
 
-    await ctx.editMessageText(
-      "💳 CC\n\n" +
-      "Opção de demonstração selecionada.",
-      {
-        reply_markup: new InlineKeyboard()
-          .text("⬅️ Voltar", "comprar_cc")
-      }
-    );
-  }); 
+  const tecladoCc = new InlineKeyboard()
+    .text("💳 Unitária", "cc_demo_unitaria")
+    .row()
+    .text("🏦 Pesquisar banco", "cc_demo_banco")
+    .text("🔐 Pesquisar BIN", "cc_demo_bin")
+    .row()
+    .text("🏳️ Pesquisar bandeira", "cc_demo_bandeira")
+    .text("🔰 Pesquisar level", "cc_demo_level")
+    .row()
+    .text("🌎 Pesquisar país", "cc_demo_pais")
+    .row()
+    .text("⬅️ Voltar", "comprar_cc");
+
+  await ctx.editMessageText(
+    "💳 CC\n\n" +
+    "Escolha uma opção do catálogo de demonstração.",
+    {
+      reply_markup: tecladoCc
+    }
+  );
+});
 
   bot.callbackQuery("cc_full_unitaria", async (ctx) => {
     await ctx.answerCallbackQuery();
