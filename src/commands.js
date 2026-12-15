@@ -602,9 +602,9 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
       "━━━━━━━━━━━━━━━━━━\n\n" +
       "- Escolha abaixo o produto que deseja comprar..\n\n" +
       "🏦 Carteira:\n" +
-      `├ ID: ${ctx.from.id}\n` +
-      `├ Saldo: R$ ${saldo}\n` +
-      `└ Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`,
+      `├ 🆔 ID: ${ctx.from.id}\n` +
+      `├ 💰 Saldo: R$ ${saldo}\n` +
+      `└ 💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`,
       {
         reply_markup: tecladoCcFull
       }
@@ -785,7 +785,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
     "- Escolha abaixo o produto que deseja comprar.\n\n" +
     "━━━━━━━━━━━━━━━━━━\n\n" +
     "🏦 Carteira:\n" +
-    ` ├ ID: ${ctx.from.id}\n` +
+    ` ├🆔 ID: ${ctx.from.id}\n` +
     ` ├💰 Saldo: R$ ${saldo}\n` +
     ` └💎 Pontos: ${formatarSaldo(pontos)} (~R$${valorPontos})`,
     {
