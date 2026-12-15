@@ -498,7 +498,10 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
         text: "🏦 Pesquisar banco",
         switch_inline_query_current_chat: "search_full bank "
       },
-      { text: "🔐 Pesquisar BIN", callback_data: "cc_full_bin" }
+      {
+  text: "🔐 Pesquisar BIN",
+  switch_inline_query_current_chat: "search_full bin "
+      }
     ],
     [
       { text: "🏳️ Pesquisar bandeira", callback_data: "cc_full_bandeira" },
