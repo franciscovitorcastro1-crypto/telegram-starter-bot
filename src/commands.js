@@ -223,6 +223,7 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
       `├ 🆔 ID: ${ctx.from.id}\n` +
       `├ 💰 Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
       `└ 💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos.toFixed(2).replace(".", ",")})\n\n` +
+      
       `🔒 Resgate disponível a partir de ${MINIMO_RESGATE} pontos.`;
 
     await ctx.reply(descricao, {
