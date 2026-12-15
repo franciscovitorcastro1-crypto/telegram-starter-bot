@@ -666,14 +666,14 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
     const pontos = Number(usuario.pontos || 0);
     const valorPontos = formatarSaldo(pontos * 0.5);
 
-    const textoCcUnitaria =
+        const textoCcUnitaria =
       "💳 <b>Comprar CC Unitária (CC Normal)</b>\n" +
       "- Selecione o nivel da CC desejada.\n" +
       "⚠️ <i>CC Normal (não é CC Full): garantia somente LIVE, sem garantia de saldo ou aprovação.</i>\n\n" +
       "🏦 <b>Carteira:</b>\n" +
       `├ 🆔 ID: ${ctx.from.id}\n` +
       `├ 💰 Saldo: R$ ${saldo}\n` +
-      `└ 💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})\n\n` +
+      `└ 💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})`;
 
     const tecladoCcUnitaria = new InlineKeyboard()
       .text("BLACK | R$ 40", "comprar_cc_black").text("INFINITE | R$ 40", "comprar_cc_infinite").row()
