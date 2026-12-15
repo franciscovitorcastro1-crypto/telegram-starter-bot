@@ -968,36 +968,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
           .text("⬅️ Voltar ao início", "voltar_inicio")
       });
     });
-   }
-
-      const usuario = await registrarCompra(ctx.from.id, {
-        categoria: "CC Full Unitária",
-        descricao: `Nível ${item.nivel}`,
-        valor: item.preco,
-        pontos: PONTOS_POR_COMPRA,
-        detalhes:
-          `Nível selecionado: ${item.nivel}\n` +
-          `Valor cobrado: R$ ${formatarSaldo(item.preco)}\n` +
-          "Dados entregues: [informações completas do item / demonstração]"
-      });
-
-      await ctx.editMessageText(
-        "✅ <b>COMPRA REALIZADA COM SUCESSO!</b>\n\n" +
-        `🏷️ Nível: ${item.nivel}\n` +
-        `💵 Valor pago: R$ ${formatarSaldo(item.preco)}\n` +
-        `💰 Novo saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
-        `💎 Pontos ganhos: +${PONTOS_POR_COMPRA}\n\n` +
-        "🧾 A compra e os detalhes já estão salvos no seu Histórico!",
-        {
-          parse_mode: "HTML",
-          reply_markup: new InlineKeyboard()
-            .text("💳 Ver histórico", "conta_historico")
-            .row()
-            .text("⬅️ Voltar", "cc_full_unitaria")
-        }
-      );
-    });
-  }
+   }  
 
       bot.callbackQuery("cc_full_banco", async (ctx) => {
   await ctx.answerCallbackQuery();
