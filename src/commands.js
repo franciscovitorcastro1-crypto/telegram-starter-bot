@@ -611,24 +611,28 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
     );
   });
   
-  bot.callbackQuery("cc_simples", async (ctx) => {
-  await ctx.answerCallbackQuery();
+    bot.callbackQuery("cc_simples", async (ctx) => {
+    await ctx.answerCallbackQuery();
 
-  const usuario = await buscarUsuario(ctx.from.id);
+    const usuario = await buscarUsuario(ctx.from.id);
 
-  const saldo = formatarSaldo(usuario.saldo || 0);
-  const pontos = Number(usuario.pontos || 0);
-  const valorPontos = formatarSaldo(pontos * 0.1);
+    const saldo = formatarSaldo(usuario.saldo || 0);
+    const pontos = Number(usuario.pontos || 0);
+    const valorPontos = formatarSaldo(pontos * 0.1);
 
-  const textoCcSimples =
-    "💳 <b>Comprar CC</b> 💳\n\n" +
-    "⚠️ <b>GARANTIMOS APENAS A LIVE DO CARTAO, NAO GARANTIMOS APROVAÇÃO</b>⚡👍\n\n" +
-    "♻️<b>TROCA SÓ OCORRE CASO DER PROBLEMA FALANDO QUE NÃO TEM SALDO.</b>\n\n" +
-    "❌ <b>NÃO ACEITAMOS PRINT!</b>\n" +
-    "✅ <b>APENAS VIDEO!</b>\n\n" +
-    "<b>Suporte:</b>\n" +
-    "💬 @tropadoportuga171\n\n" +
-    "- Escolha abaixo o produto que deseja comprar.";
+    const textoCcSimples =
+      "💳 <b>Comprar CC</b> 💳\n\n" +
+      "⚠️ <b>GARANTIMOS APENAS A LIVE DO CARTAO, NAO GARANTIMOS APROVAÇÃO</b>⚡👍\n\n" +
+      "♻️<b>TROCA SÓ OCORRE CASO DER PROBLEMA FALANDO QUE NÃO TEM SALDO.</b>\n\n" +
+      "❌ <b>NÃO ACEITAMOS PRINT!</b>\n" +
+      "✅ <b>APENAS VIDEO!</b>\n\n" +
+      "<b>Suporte:</b>\n" +
+      "💬 @tropadoportuga171\n\n" +
+      "🏦 <b>Carteira:</b>\n" +
+      `├ 🆔 ID: ${ctx.from.id}\n` +
+      `├ 💰 Saldo: R$ ${saldo}\n` +
+      `└ 💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos})\n\n` +
+      "- Escolha abaixo o produto que deseja comprar.";
 
   const tecladoCc = {
     inline_keyboard: [
