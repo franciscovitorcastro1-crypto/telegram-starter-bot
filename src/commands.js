@@ -830,12 +830,12 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
       `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA || 0).toFixed(2)}\n\n` +
       `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
 
-    await ctx.editMessageText(mensagemCompra, {
+            await ctx.editMessageText(mensagemCompra, {
       reply_markup: new InlineKeyboard()
-        .text("⬅️ Voltar ao início", "inicio")
+        .text("⬅️ Voltar ao início", "voltar_inicio")
     });
   });
-}      
+}
 
 bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
   await ctx.answerCallbackQuery();
