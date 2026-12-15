@@ -723,7 +723,7 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
     cache_time: 0,
     is_personal: true
   }
- });
+ );
 
     return;
         }
