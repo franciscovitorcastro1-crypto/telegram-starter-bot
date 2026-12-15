@@ -771,7 +771,7 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
         `🏷️ Nível: ${item.nivel}\n` +
         `💵 Valor pago: R$ ${formatarSaldo(item.preco)}\n` +
         `💰 Novo saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
-        `💎 Pontos ganhos: +${PONTOS_POR_COMPRA}\n\n" +
+        `💎 Pontos ganhos: +${PONTOS_POR_COMPRA}\n\n` +
         "🧾 A compra e os detalhes já estão salvos no seu Histórico!",
         {
           parse_mode: "HTML",
