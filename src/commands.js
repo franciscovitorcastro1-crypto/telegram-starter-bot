@@ -360,15 +360,63 @@ await ctx.editMessageText(
  );
 });
     
-  // TROCAR PONTOS
-
   
+    // TROCAR PONTOS
+
   bot.callbackQuery("conta_trocar_pontos", async (ctx) => {
-  await ctx.answerCallbackQuery({
-    text: "Você não tem pontos suficientes para realizar a troca. O mínimo é 20 pontos.",
-    show_alert: true
+    const VALOR_POR_PONTO = 0.5;
+    let resultadoTroca = null;
+
+    await atualizarUsuario(ctx.from.id, (usuario) => {
+      const pontosAtuais = Number(usuario.pontos || 0);
+
+      if (pontosAtuais < MINIMO_RESGATE) {
+        resultadoTroca = { ok: false, pontosAtuais };
+        return;
+      }
+
+      const bonusSaldo = arredondarCentavos(pontosAtuais * VALOR_POR_PONTO);
+      usuario.pontos = 0;
+      usuario.saldo = arredondarCentavos((usuario.saldo || 0) + bonusSaldo);
+
+      if (!Array.isArray(usuario.compras)) {
+        usuario.compras = [];
+      }
+
+      usuario.compras.unshift({
+        id: `TRC-${Date.now().toString().slice(-6)}`,
+        categoria: "Resgate de Pontos",
+        descricao: `Troca de ${pontosAtuais} pontos`,
+        valor: 0,
+        pontos: -pontosAtuais,
+        saldoAposCompra: usuario.saldo,
+        detalhes: `Pontos convertidos: ${pontosAtuais}\nSaldo creditado: +R$ ${formatarSaldo(bonusSaldo)}`,
+        data: new Date().toLocaleString("pt-BR")
+      });
+
+      resultadoTroca = {
+        ok: true,
+        pontosTrocados: pontosAtuais,
+        bonusSaldo,
+        novoSaldo: usuario.saldo
+      };
+    });
+
+    if (!resultadoTroca?.ok) {
+      await ctx.answerCallbackQuery({
+        text: `Você não tem pontos suficientes para realizar a troca. O mínimo é ${MINIMO_RESGATE} pontos.`,
+        show_alert: true
+      });
+      return;
+    }
+
+    await ctx.answerCallbackQuery({
+      text: `Troca concluída! +R$ ${formatarSaldo(resultadoTroca.bonusSaldo)} no saldo.`,
+      show_alert: true
+    });
+
+    await mostrarConta(ctx);
   });
-});
 
   // AJUDA
 
