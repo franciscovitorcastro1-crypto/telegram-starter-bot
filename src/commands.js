@@ -265,21 +265,22 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
 
     const linkAfiliado = `https://t.me/ptg_ccfuzil_bot?start=${idAfiliado}`;
 
-    await ctx.editMessageText(
-      "📢 Sessão de Afiliado\n\n" +
-      `👥 Total de referidos: ${totalReferidos}\n` +
-      `💵 1º depósito concluído: ${indicadosDepositantes}\n` +
-      `💰 Comissões acumuladas (15%): R$ ${formatarSaldo(totalComissao)}\n\n` +
-      "🔗 Seu link de indicação:\n" +
-      `${linkAfiliado}\n\n` +
-      "📄 Propagandas prontas:\n" +
-      "@ptg_ccfuzil_bot divulgar",
-      {
-        reply_markup: tecladoVoltarConta()
-      }
-    );
-});
-
+    
+await ctx.editMessageText(
+  "📢 Sessão de Afiliado\n\n" +
+  "- Ser afiliado é a melhor forma de ganhar saldo de forma gratuita.\n" +
+  "- Você ganha 40% de saldo por cada recarga realizada por um usuário que você indicou.\n\n" +
+  `👥 Referidos: ${totalReferidos}\n\n` +
+  "🔗 Link de indicação:\n" +
+  `${linkAfiliado}\n\n` +
+  "📄 Propagandas prontas:\n" +
+  "Só copiar e colar o texto abaixo em qualquer chat que as opções disponíveis irão aparecer via inline pra você escolher. Qualquer pessoa que entrar por uma delas será seu referido.\n\n" +
+  "@ptg_ccfuzil_bot divulgar",
+  {
+    reply_markup: tecladoVoltarConta()
+  }
+);
+    
   // TROCAR PONTOS
 
   
