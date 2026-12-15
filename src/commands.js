@@ -51,6 +51,36 @@ function atualizarUsuario(id, alteracao) {
   return fila;
 }
 
+async function registrarCompra(idUsuario, dadosCompra) {
+  return atualizarUsuario(idUsuario, (usuario) => {
+    if (!Array.isArray(usuario.compras)) {
+      usuario.compras = [];
+    }
+
+    const valorLimpo = arredondarCentavos(dadosCompra.valor || 0);
+
+    if (valorLimpo > 0) {
+      usuario.saldo = arredondarCentavos((usuario.saldo || 0) - valorLimpo);
+    }
+
+    usuario.pontos = arredondarCentavos(
+      (usuario.pontos || 0) + (dadosCompra.pontos ?? PONTOS_POR_COMPRA)
+    );
+
+    usuario.compras.unshift({
+      id: dadosCompra.id || `CMP-${Date.now().toString().slice(-6)}`,
+      categoria: dadosCompra.categoria || "CC",
+      descricao: dadosCompra.descricao || "Compra realizada",
+      valor: valorLimpo,
+      data: new Date().toLocaleString("pt-BR")
+    });
+
+    if (usuario.compras.length > 50) {
+      usuario.compras = usuario.compras.slice(0, 50);
+    }
+  });
+}
+
 async function buscarUsuario(id) {
   const banco = await lerBanco();
 
@@ -234,20 +264,44 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
   });
 
     // HISTÓRICO
+  
   bot.callbackQuery("conta_historico", async (ctx) => {
     await ctx.answerCallbackQuery();
 
-    await ctx.editMessageText(
-      "💳 Histórico de compras\n" +
-      "- Consulte seu histórico de 50 ultimas compras.\n\n" +
-      "Você ainda não comprou nenhuma CC.",
-      {
-        reply_markup: new InlineKeyboard()
-          .text("⬅️ Voltar", "conta")
-      }
-    );
-  });
+    const usuario = await buscarUsuario(ctx.from.id);
+    const compras = Array.isArray(usuario.compras) ? usuario.compras.slice(0, 50) : [];
 
+    if (compras.length === 0) {
+      return ctx.editMessageText(
+        "💳 Histórico de compras\n" +
+        "- Consulte seu histórico de 50 ultimas compras.\n\n" +
+        "Você ainda não comprou nenhuma CC.",
+        {
+          reply_markup: new InlineKeyboard()
+            .text("⬅️ Voltar", "conta")
+        }
+      );
+    }
+
+    const linhas = compras.map((c, index) =>
+      `${index + 1}. <b>${c.categoria}</b> — ${c.descricao}\n` +
+      `   ├ 💵 Valor: R$ ${formatarSaldo(c.valor)}\n` +
+      `   ├ 🗓️ Data: ${c.data}\n` +
+      `   └ 🧾 Código: <code>${c.id}</code>`
+    );
+
+    const texto =
+      "💳 <b>Histórico de compras</b>\n" +
+      `- Consulte seu histórico de 50 últimas compras (${compras.length} registrada(s)):\n\n` +
+      linhas.join("\n\n");
+
+    await ctx.editMessageText(texto.slice(0, 4000), {
+      parse_mode: "HTML",
+      reply_markup: new InlineKeyboard()
+        .text("⬅️ Voltar", "conta")
+    });
+  });
+  
   // AFILIADO
 
   bot.callbackQuery("conta_afiliado", async (ctx) => {
@@ -614,14 +668,48 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
   );
 });
 
-  bot.callbackQuery("cc_full_unitaria", async (ctx) => {
+    bot.callbackQuery("cc_full_unitaria", async (ctx) => {
     await ctx.answerCallbackQuery();
 
+    const valorFull = 25.00;
+    const usuarioAtual = await buscarUsuario(ctx.from.id);
+
+    if (Number(usuarioAtual.saldo || 0) < valorFull) {
+      return ctx.editMessageText(
+        "❌ <b>Saldo insuficiente!</b>\n\n" +
+        `💵 Valor do item: R$ ${formatarSaldo(valorFull)}\n` +
+        `💰 Seu saldo atual: R$ ${formatarSaldo(usuarioAtual.saldo || 0)}\n\n` +
+        "Adicione saldo para concluir a compra.",
+        {
+          parse_mode: "HTML",
+          reply_markup: new InlineKeyboard()
+            .text("💰 Adicionar saldo", "saldo")
+            .row()
+            .text("⬅️ Voltar", "cc_full")
+        }
+      );
+    }
+
+    const usuario = await registrarCompra(ctx.from.id, {
+      categoria: "CC Full",
+      descricao: "Unitária com dados (Demonstração)",
+      valor: valorFull,
+      pontos: PONTOS_POR_COMPRA
+    });
+
     await ctx.editMessageText(
-      "💳 Unitária (CC Full)\n\n" +
-      "Opção de demonstração selecionada.",
+      "✅ <b>COMPRA REALIZADA COM SUCESSO!</b>\n\n" +
+      "📦 Produto: CC Full • Unitária\n" +
+      `💵 Valor pago: R$ ${formatarSaldo(valorFull)}\n` +
+      `💰 Novo saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
+      `💎 Pontos ganhos: +${PONTOS_POR_COMPRA}\n\n` +
+      "🧾 Sua compra já está salva no seu Histórico!",
       {
-        reply_markup: new InlineKeyboard().text("⬅️ Voltar", "cc_full")
+        parse_mode: "HTML",
+        reply_markup: new InlineKeyboard()
+          .text("💳 Ver histórico", "conta_historico")
+          .row()
+          .text("⬅️ Voltar", "cc_full")
       }
     );
   });
