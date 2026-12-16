@@ -1115,8 +1115,17 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
       termo = partes.slice(1).join(" ").trim();
     }
 
-     // Quando ainda não digitou nada após o filtro
+         // Quando ainda não digitou nada após o filtro
     if (!termo) {
+      const prefixo = (partes[0] || "").toLowerCase() === "search_full"
+        ? `search_full ${tipo || "bank"} `
+        : `${tipo || "bank"} `;
+
+      const msgNadaDigitado =
+        "Nada foi digitado na busca.\n\n" +
+        "<i>Problema:</i> Nenhuma informação foi digitada.\n\n" +
+        "<i>Como resolver:</i> Tenha certeza de digitar algo para a pesquisa ser realizada.";
+
       await ctx.answerInlineQuery(
         [
           {
@@ -1124,8 +1133,20 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
             id: "nada_digitado",
             title: "Nada foi digitado",
             description: "Comece a digitar para dar início a pesquisa",
+            thumbnail_url: "https://files.catbox.moe/c5rzv6.jpg",
             input_message_content: {
-              message_text: "🔎 Digite um termo após o filtro para pesquisar no estoque."
+              message_text: msgNadaDigitado,
+              parse_mode: "HTML"
+            },
+            reply_markup: {
+              inline_keyboard: [
+                [
+                  {
+                    text: "🔄 Tentar novamente",
+                    switch_inline_query_current_chat: prefixo
+                  }
+                ]
+              ]
             }
           }
         ],
