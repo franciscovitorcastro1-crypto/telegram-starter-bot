@@ -205,6 +205,31 @@ async function mostrarConta(ctx) {
   });
 }
 
+function obterQtdEstoqueSimulada(categoria, nivel) {
+  try {
+    const dados = carregarPainelDados();
+    const cat = normalizarCategoriaEstoque(categoria);
+    const subMap = dados?.estoque?.[cat] || {};
+    const nivelLower = String(nivel || "").toLowerCase();
+
+    if (subMap[nivelLower] && Array.isArray(subMap[nivelLower])) {
+      return subMap[nivelLower].length;
+    }
+
+    const totalCat = Object.values(subMap).reduce(
+      (acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0),
+      0
+    );
+    return totalCat > 0 ? totalCat : 22;
+  } catch {
+    return 22;
+  }
+}
+
+function deveSimularSemLive(chance = 0.3) {
+  return Math.random() < chance;
+}
+
 export function registerCommands(bot) {
 
 bot.command("zerarhistorico", async (ctx) => {
@@ -829,8 +854,23 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
         "⏰ Aguarde, estou verificando por uma CC live no banco de dados..."
       );
 
-    await new Promise((resolve) => setTimeout(resolve, 5000));
+    await esperarVerificacaoAleatoria(1, 120);
 
+    const qtdRestante = obterQtdEstoqueSimulada("cc_normal", item.nivel);
+
+    if (deveSimularSemLive(0.3)) {
+      return ctx.editMessageText(
+        `❗ Não consegui achar CCs lives deste outro, mas ainda tem ${qtdRestante} em estoque.\n\n` +
+          "Tente novamente ou escolha outro.",
+        {
+          reply_markup: new InlineKeyboard()
+            .text("🔄 Tentar novamente", acao)
+            .row()
+            .text("⬅️ Escolher outro", "cc_demo_unitaria")
+        }
+      );
+    }
+    
     const usuario = await registrarCompra(ctx.from.id, {
       categoria: "CC Unitária",
       descricao: `Nível ${item.nivel}`,
@@ -968,8 +1008,22 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
         "⏰ Aguarde, estou verificando por uma CC live no banco de dados..."
       );
 
-      await new Promise((resolve) => setTimeout(resolve, 5000));
-      
+      await esperarVerificacaoAleatoria(1, 120);
+
+            const qtdRestante = obterQtdEstoqueSimulada("cc_full", item.nivel);
+
+      if (deveSimularSemLive(0.3)) {
+        return ctx.editMessageText(
+          `❗ Não consegui achar CCs lives deste outro, mas ainda tem ${qtdRestante} em estoque.\n\n` +
+            "Tente novamente ou escolha outro.",
+          {
+            reply_markup: new InlineKeyboard()
+              .text("🔄 Tentar novamente", acao)
+              .row()
+              .text("⬅️ Escolher outro", "cc_full_unitaria")
+          }
+        );
+      }
 
             const usuario = await registrarCompra(ctx.from.id, {
         categoria: "CC Full Unitária",
