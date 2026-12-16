@@ -1974,5 +1974,55 @@ bot.command("versaldo", async (ctx) => {
 bot.command("verpontos", async (ctx) => {
   if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
   const userId = (ctx.match || "").trim();
-  if (!userId) return ctx.reply("Use:
+  if (!userId) return ctx.reply("Use: <code>/verpontos ID_USUARIO</code>", { parse_mode: "HTML" });
+
+  const dados = carregarPainelDados();
+  const pontos = Number(dados.pontos?.[userId] || 0);
+  await ctx.reply(`⭐ Pontos de <code>${userId}</code>: <b>${pontos}</b>`, { parse_mode: "HTML" });
+});
+
+bot.command("setpontos", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const [userId, ptsRaw] = (ctx.match || "").trim().split(/\s+/);
+  const pts = Number(ptsRaw);
+  if (!userId || Number.isNaN(pts)) {
+    return ctx.reply("Use: <code>/setpontos ID_USUARIO 100</code>", { parse_mode: "HTML" });
+  }
+
+  const dados = carregarPainelDados();
+  dados.pontos = dados.pontos || {};
+  dados.pontos[userId] = pts;
+  salvarPainelDados(dados);
+  await ctx.reply(`✅ Pontos de <code>${userId}</code> definidos para <b>${pts}</b>.`, { parse_mode: "HTML" });
+});
+
+bot.command("adduser", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const userId = (ctx.match || "").trim();
+  if (!userId) return ctx.reply("Use: <code>/adduser ID_USUARIO</code>", { parse_mode: "HTML" });
+
+  const dados = carregarPainelDados();
+  dados.usuarios = Array.isArray(dados.usuarios) ? dados.usuarios : [];
+  if (!dados.usuarios.includes(userId)) {
+    dados.usuarios.push(userId);
+    salvarPainelDados(dados);
+  }
+  await ctx.reply(`✅ Usuário <code>${userId}</code> adicionado à lista de disparo (total: <b>${dados.usuarios.length}</b>).`, {
+    parse_mode: "HTML"
+  });
+});
+
+bot.command("listausuarios", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const dados = carregarPainelDados();
+  const lista = Array.isArray(dados.usuarios) ? dados.usuarios : [];
+  if (!lista.length) return ctx.reply("👥 Nenhum usuário cadastrado na lista de disparo.");
+
+  await ctx.reply(
+    `👥 <b>Usuários no Disparo (${lista.length})</b>\n\n` +
+    lista.slice(0, 50).map((id) => `• <code>${id}</code>`).join("\n"),
+    { parse_mode: "HTML" }
+  );
+});
+
                                 
