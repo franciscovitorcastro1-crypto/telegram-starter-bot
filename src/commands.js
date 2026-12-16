@@ -824,6 +824,12 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
       );
     }
 
+          await ctx.editMessageText(
+        "⏰ Aguarde, estou verificando por uma CC live no banco de dados..."
+      );
+
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+
     const usuario = await registrarCompra(ctx.from.id, {
       categoria: "CC Unitária",
       descricao: `Nível ${item.nivel}`,
@@ -956,6 +962,13 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
           }
         );
       }
+
+            await ctx.editMessageText(
+        "⏰ Aguarde, estou verificando por uma CC live no banco de dados..."
+      );
+
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      
 
             const usuario = await registrarCompra(ctx.from.id, {
         categoria: "CC Full Unitária",
