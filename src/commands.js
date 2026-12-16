@@ -2042,8 +2042,6 @@ bot.callbackQuery("adm_est_lote", async (ctx) => {
     .filter((l) => {
       const t = l.trim();
       if (/^[✅✔️]?\s*Compra efetuada!/i.test(t)) return false;
-      if (/^-\s*(Preço|Novo Saldo|Pontos recebidos)\s*:/i.test(t)) return false;
-      if (/^-\s*[A-ZÇÃÕÉÊÍÓÚ0-9 _./-]{2,40}$/.test(t) && !t.includes("|")) return false;
       if (/^[⏳⌛]?\s*Tempo máximo de troca/i.test(t)) return false;
       return true;
     })
