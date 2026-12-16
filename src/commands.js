@@ -2021,7 +2021,6 @@ bot.command("listausuarios", async (ctx) => {
     { parse_mode: "HTML" }
   );
 });
-}
 
 function menuUsuariosAdmin() {
   return new InlineKeyboard()
@@ -2223,3 +2222,4 @@ bot.callbackQuery("adm_disparo_start", async (ctx) => {
   etapaAdmin.set(ctx.from.id, { tipo: "disparo_msg" });
   await ctx.reply("📢 Envie a <b>mensagem de disparo</b> para os usuários cadastrados:", { parse_mode: "HTML" });
 });   
+}
