@@ -1267,7 +1267,23 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
       typeof itemComprado === "string"
         ? itemComprado
         : itemComprado?.conteudo || "";
-    const conteudoLimpo = limparTextoProdutoEstoque(conteudoBruto);
+    const textoLimpoBase = limparTextoProdutoEstoque(conteudoBruto);
+const conteudoLimpo = textoLimpoBase
+  .split("\n")
+  .filter((linha) => {
+    const l = linha.trim();
+    if (!l) return true;
+    if (/^-\s*(533020|ELO|CLASSIC|STANDARD|BLACK|INFINITE)\b/i.test(l)) return false;
+    if (/^Pre[cç]o:\s*R\$/i.test(l)) return false;
+    if (/^Novo Saldo:\s*R\$/i.test(l)) return false;
+    if (/^Pontos recebidos:/i.test(l)) return false;
+    if (/^Tempo m[aá]ximo de troca/i.test(l)) return false;
+    if (/^Compra efetuada!?$/i.test(l)) return false;
+    return true;
+  })
+  .join("\n")
+  .replace(/\n{3,}/g, "\n\n")
+  .trim();
 
     const usuario = await registrarCompra(ctx.from.id, {
       categoria: "CC Full Unitária",
