@@ -2035,6 +2035,30 @@ bot.callbackQuery("adm_est_lote", async (ctx) => {
   );
 });
 
+  function limparTextoProdutoEstoque(texto) {
+  let limpo = String(texto || "").replace(/\r\n/g, "\n");
+
+  limpo = limpo.replace(
+    /✅\s*Compra efetuada![\s\S]*?(?=(?:💳\s*Produto:|País:|Cartão:|Bandeira:|Level:|Banco:|Formatado:|🆘\s*Dados auxiliares:|---|$))/gi,
+    ""
+  );
+
+  limpo = limpo.replace(
+    /^(?:✅\s*Compra efetuada!|(?:-\s*)?(?:Preço|Novo Saldo|Pontos recebidos)\s*[:=-][^\n]*|-\s*[A-ZÇÃÕÉÊÍÓÚ0-9 _./-]{2,})\s*$/gim,
+    ""
+  );
+
+  limpo = limpo.replace(
+    /⏳\s*Tempo máximo de troca[^\n]*(?:\n[^\n]*(?:troca|até|\d{2}\/\d{2}\/\d{4})[^\n]*)?/gi,
+    ""
+  );
+
+  return limpo
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  }
+
 bot.command("addlote", async (ctx) => {
   if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
   const raw = (ctx.match || "").trim();
@@ -2054,9 +2078,9 @@ bot.command("addlote", async (ctx) => {
     const dados = carregarPainelDados();
     const blocos = restoNoComando.split("---").map((b) => b.trim()).filter(Boolean);
     let ultimoNumero = 0;
-    for (const bloco of blocos) {
-      ultimoNumero = adicionarItemEstoque(dados, categoria, subcategoria, bloco);
-    }
+      for (const bloco of blocos) {
+    ultimoNumero = adicionarItemEstoque(dados, categoria, subcategoria, limparTextoProdutoEstoque(bloco));
+      }
     salvarPainelDados(dados);
     return ctx.reply(
       `✅ Lote salvo em <b>${categoria} / ${subcategoria}</b> (${blocos.length} item(ns)).\n` +
