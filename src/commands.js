@@ -237,6 +237,21 @@ function esperarVerificacaoAleatoria(minSeg = 1, maxSeg = 120) {
   return new Promise((resolve) => setTimeout(resolve, segundos * 1000));
 }
 
+const estadoOpcoesCc = {
+  cc_normal: true,
+  cc_full: true,
+};
+
+function opcaoCcAtiva(tipo) {
+  return estadoOpcoesCc[tipo] !== false;
+}
+
+function alternarOpcaoCc(tipo) {
+  if (!(tipo in estadoOpcoesCc)) return true;
+  estadoOpcoesCc[tipo] = !estadoOpcoesCc[tipo];
+  return estadoOpcoesCc[tipo];
+}
+
 export function registerCommands(bot) {
 
 bot.command("zerarhistorico", async (ctx) => {
@@ -246,6 +261,24 @@ bot.command("zerarhistorico", async (ctx) => {
 
   await ctx.reply("✅ Seu histórico de compras foi zerado!");
 });
+
+    bot.command("ccnormal", async (ctx) => {
+    const ativa = alternarOpcaoCc("cc_normal");
+    await ctx.reply(
+      ativa
+        ? "✅ Opção CC Normal ATIVADA."
+        : "⛔ Opção CC Normal DESATIVADA."
+    );
+  });
+
+  bot.command("ccfull", async (ctx) => {
+    const ativa = alternarOpcaoCc("cc_full");
+    await ctx.reply(
+      ativa
+        ? "✅ Opção CC Full ATIVADA."
+        : "⛔ Opção CC Full DESATIVADA."
+    );
+  });
   
   bot.command("start", async (ctx) => {
     const codigoIndicacao = ctx.match?.trim();
