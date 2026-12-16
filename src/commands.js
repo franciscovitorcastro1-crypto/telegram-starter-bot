@@ -1181,13 +1181,11 @@ const categoriaAlvo = isFull ? "cc_full" : "cc_normal";
     }
 
     const bateFiltro = (entry) => {
-      const t = entry.texto.toLowerCase();
-      if (tipo === "vendor" && termoLower === "master") {
-        return t.includes("master");
-      }
-      return t.includes(termoLower);
-    };
-
+  const t = (entry.texto || "").toLowerCase();
+  if (!termoLower) return true;
+  return t.includes(termoLower);
+};
+      
     const encontrados = todosItens.filter(bateFiltro);
     const totalBase = todosItens.length;
 
