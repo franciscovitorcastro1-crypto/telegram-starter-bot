@@ -1124,6 +1124,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
             id: "nada_digitado",
             title: "Nada foi digitado",
             description: "Comece a digitar para dar início a pesquisa",
+            thumbnail_url: "SEU_LINK_AQUI",
             input_message_content: {
               message_text: "🔎 Digite um termo após o filtro para pesquisar no estoque."
             }
