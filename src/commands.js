@@ -1133,7 +1133,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
             id: "nada_digitado",
             title: "Nada foi digitado",
             description: "Comece a digitar para dar início a pesquisa",
-            thumbnail_url: "https://files.catbox.moe/c5rzv6.jpg",
+            thumbnail_url: "https://files.catbox.moe/tylpi3.jpg",
             input_message_content: {
               message_text: msgNadaDigitado,
               parse_mode: "HTML"
