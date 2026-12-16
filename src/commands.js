@@ -280,7 +280,6 @@ function alternarOpcaoCc(tipo) {
   if (!(tipo in estadoOpcoesCc)) return true;
   return definirOpcaoCc(tipo, !estadoOpcoesCc[tipo]);
 }
-};
 
 export function registerCommands(bot) {
 
