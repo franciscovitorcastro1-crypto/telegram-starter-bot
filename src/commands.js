@@ -1203,72 +1203,97 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
   };
 
        for (const [acao, item] of Object.entries(niveisUnitaria)) {
-    bot.callbackQuery(acao, async (ctx) => {
-      await ctx.answerCallbackQuery();
+  bot.callbackQuery(acao, async (ctx) => {
+    await ctx.answerCallbackQuery();
 
-      const usuarioAtual = await buscarUsuario(ctx.from.id);
+    const usuarioAtual = await buscarUsuario(ctx.from.id);
 
-      if (Number(usuarioAtual.saldo || 0) < item.preco) {
-        return ctx.editMessageText(
-          "❌ <b>Saldo insuficiente!</b>\n\n" +
-          `🏷️ Nível: ${item.nivel}\n` +
-          `💵 Valor: R$ ${formatarSaldo(item.preco)}\n` +
-          `💰 Seu saldo: R$ ${formatarSaldo(usuarioAtual.saldo || 0)}`,
-          {
-            parse_mode: "HTML",
-            reply_markup: new InlineKeyboard()
-              .text("💰 Adicionar saldo", "saldo")
-              .row()
-              .text("⬅️ Voltar", "cc_full_unitaria")
-          }
-        );
-      }
-
-            await ctx.editMessageText(
-        "⏰ Aguarde, estou verificando por uma CC live no banco de dados..."
+    if (Number(usuarioAtual.saldo || 0) < item.preco) {
+      return ctx.editMessageText(
+        "❌ <b>Saldo insuficiente!</b>\n\n" +
+        `🏷️ Nível: ${item.nivel}\n` +
+        `💵 Valor: R$ ${formatarSaldo(item.preco)}\n` +
+        `💰 Seu saldo: R$ ${formatarSaldo(usuarioAtual.saldo || 0)}`,
+        {
+          parse_mode: "HTML",
+          reply_markup: new InlineKeyboard()
+            .text("💰 Adicionar saldo", "saldo")
+            .row()
+            .text("⬅️ Voltar", "cc_full_unitaria")
+        }
       );
+    }
 
-      await esperarVerificacaoAleatoria(1, 120);
+    const dadosEstoque = carregarPainelDados();
+    const chaveSub = String(item.nivel || "").trim().toLowerCase();
+    const listaSub = dadosEstoque?.estoque?.cc_full?.[chaveSub];
 
-            const qtdRestante = obterQtdEstoqueSimulada("cc_full", item.nivel);
+    if (!Array.isArray(listaSub) || listaSub.length === 0) {
+      return ctx.editMessageText(
+        `❗ Não há itens disponíveis em <b>cc_full / ${chaveSub}</b> no momento.`,
+        {
+          parse_mode: "HTML",
+          reply_markup: new InlineKeyboard()
+            .text("⬅️ Voltar", "cc_full_unitaria")
+        }
+      );
+    }
 
-      if (deveSimularSemLive(0.3)) {
-        return ctx.editMessageText(
-          `❗ Não consegui achar CCs lives deste outro, mas ainda tem ${qtdRestante} em estoque.\n\n` +
-            "Tente novamente ou escolha outro.",
-          {
-            reply_markup: new InlineKeyboard()
-              .text("🔄 Tentar novamente", acao)
-              .row()
-              .text("⬅️ Escolher outro", "cc_full_unitaria")
-          }
-        );
-      }
+    await ctx.editMessageText(
+      "⏰ Aguarde, estou verificando por uma CC live no banco de dados..."
+    );
 
-            const usuario = await registrarCompra(ctx.from.id, {
-        categoria: "CC Full Unitária",
-        descricao: `Nível ${item.nivel}`,
-        valor: item.preco,
-        pontos: PONTOS_POR_COMPRA,
-        detalhes: "6504226472504579|08|2028|209",
-      });
+    await esperarVerificacaoAleatoria(1, 120);
 
-      const limiteTroca = formatarLimiteTroca(10);
+    const qtdRestante = listaSub.length;
 
-      const mensagemCompra =
-        `✅ Compra efetuada!\n` +
-        `- ${item.nivel}\n` +
-        `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
-        `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
-        `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA || 0).toFixed(2)}\n\n` +
-        `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
+    if (deveSimularSemLive(0.3)) {
+      return ctx.editMessageText(
+        `❗ Não consegui achar CCs lives deste outro, mas ainda tem ${qtdRestante} em estoque.\n\n` +
+          "Tente novamente ou escolha outro.",
+        {
+          reply_markup: new InlineKeyboard()
+            .text("🔄 Tentar novamente", acao)
+            .row()
+            .text("⬅️ Escolher outro", "cc_full_unitaria")
+        }
+      );
+    }
 
-            await ctx.editMessageText(mensagemCompra, {
-        reply_markup: new InlineKeyboard()
-          .text("⬅️ Voltar ao início", "voltar_inicio")
-      });
+    const itemComprado = listaSub.shift();
+    salvarPainelDados(dadosEstoque);
+
+    const conteudoBruto =
+      typeof itemComprado === "string"
+        ? itemComprado
+        : itemComprado?.conteudo || "";
+    const conteudoLimpo = limparTextoProdutoEstoque(conteudoBruto);
+
+    const usuario = await registrarCompra(ctx.from.id, {
+      categoria: "CC Full Unitária",
+      descricao: `Nível ${item.nivel}`,
+      valor: item.preco,
+      pontos: PONTOS_POR_COMPRA,
+      detalhes: conteudoLimpo || "Sem detalhes extras registrados.",
     });
-   }  
+
+    const limiteTroca = formatarLimiteTroca(10);
+
+    const mensagemCompra =
+      `✅ Compra efetuada!\n` +
+      `- ${item.nivel}\n` +
+      `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
+      `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
+      `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA || 0).toFixed(2)}\n\n` +
+      (conteudoLimpo ? `${conteudoLimpo}\n\n` : "") +
+      `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
+
+    await ctx.editMessageText(mensagemCompra, {
+      reply_markup: new InlineKeyboard()
+        .text("⬅️ Voltar ao início", "voltar_inicio")
+    });
+  });
+ }
 
       bot.callbackQuery("cc_full_banco", async (ctx) => {
   await ctx.answerCallbackQuery();
