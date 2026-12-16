@@ -1180,7 +1180,7 @@ const categoriaAlvo = isFull ? "cc_full" : "cc_normal";
       }
     }
 
-    const bateFiltro = (entry) => {
+        const bateFiltro = (entry) => {
   const t = (entry.texto || "").toLowerCase();
   if (!termoLower) return true;
 
@@ -1193,23 +1193,6 @@ const categoriaAlvo = isFull ? "cc_full" : "cc_normal";
     }
     return t.includes(termoLower);
   }
-
-  if (tipo === "bin") {
-    const digitosBusca = termoLower.replace(/\D/g, "");
-    if (!digitosBusca) return t.includes(termoLower);
-    return t.includes(digitosBusca);
-  }
-
-  if (tipo === "bank" || tipo === "banco") {
-    return t.includes(termoLower);
-  }
-
-  if (tipo === "country" || tipo === "pais" || tipo === "país") {
-    return t.includes(termoLower);
-  }
-
-  return t.includes(termoLower);
-};
 
   if (tipo === "bin") {
     const digitosBusca = termoLower.replace(/\D/g, "");
