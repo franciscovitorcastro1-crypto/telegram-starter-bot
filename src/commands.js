@@ -1296,8 +1296,9 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
   });
   }
 
-const fs = require("fs");
-const path = require("path");
+import fs from "fs";
+import path from "path";
+
 
 const ADMIN_IDS = [5571184130];
 
