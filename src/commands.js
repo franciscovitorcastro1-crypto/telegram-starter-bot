@@ -2463,9 +2463,9 @@ bot.command("limparestoque", async (ctx) => {
     );
   }
 
-  const cat = normalizarCategoriaEstoque(partes[0]);
-  const sub = (partes[1] || "geral").toLowerCase();
-  const dados = carregarPainelDados();
+const cat = normalizarCategoriaEstoque(partes[0]);
+const sub = partes.slice(1).join(" ").trim().toLowerCase() || "geral";
+const dados = carregarPainelDados();
 
   if (!dados.estoque?.[cat]?.[sub]) {
     return ctx.reply(`⚠️ Nenhum estoque encontrado em <b>${cat} / ${sub}</b>.`, { parse_mode: "HTML" });
