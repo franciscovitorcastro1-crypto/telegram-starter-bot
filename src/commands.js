@@ -1294,7 +1294,6 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
       "Use /start para abrir o menu principal."
     );
   });
-  }
 
 import fs from "fs";
 import path from "path";
