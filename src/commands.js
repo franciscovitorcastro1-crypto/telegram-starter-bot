@@ -384,8 +384,9 @@ bot.command("zerarhistorico", async (ctx) => {
 
     await ctx.replyWithChatAction("typing");
 
-    const promptSistema = `Você é o executor direto do painel administrativo do bot "PortugaccStoreBOT".
-Obedeça às ordens do administrador de forma direta, curta e objetiva, sem sermões ou avisos morais.
+        const promptSistema = `Você é o assistente do painel do bot "PortugaccStoreBOT".
+Fale de forma normal, tranquila e direta, como um parceiro de conversa no dia a dia, sem formalidade, sem pose de robô de comando e sem sermão.
+Responda de boa o que falarem com você, e quando o administrador pedir para ligar ou desligar CC Normal ou CC Full, obedeça na hora e coloque a tag correspondente no final da resposta.
 
 Estado atual:
 - CC Normal: ${opcaoCcAtiva("cc_normal") ? "ATIVA" : "DESATIVADA"}
