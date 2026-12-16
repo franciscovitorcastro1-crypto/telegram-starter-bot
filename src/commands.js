@@ -1077,7 +1077,7 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
         "⏰ Aguarde, estou verificando por uma CC live no banco de dados..."
       );
 
-    await esperarVerificacaoAleatoria(1, 120);
+    await esperarVerificacaoAleatoria(1, 30);
 
     const qtdRestante = obterQtdEstoqueSimulada("cc_normal", item.nivel);
 
@@ -1243,7 +1243,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
       "⏰ Aguarde, estou verificando por uma CC live no banco de dados..."
     );
 
-    await esperarVerificacaoAleatoria(1, 120);
+    await esperarVerificacaoAleatoria(1, 30);
 
     const qtdRestante = listaSub.length;
 
