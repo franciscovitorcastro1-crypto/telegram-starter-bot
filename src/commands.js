@@ -1295,4 +1295,684 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
     );
   });
   }
-                    
+
+const fs = require("fs");
+const path = require("path");
+
+const ADMIN_IDS = [5571184130];
+
+function isAdmin(ctx) {
+  return Boolean(ctx.from && ADMIN_IDS.includes(ctx.from.id));
+}
+
+const ARQUIVO_PAINEL = path.join(__dirname, "painel_dados.json");
+
+const DADOS_INICIAIS_PAINEL = {
+  manutencao: false,
+  descricoes: {},
+  catalogos: {},
+  estoque: {
+    cc_normal: {},
+    cc_full: {}
+  }
+};
+
+function carregarPainelDados() {
+  try {
+    if (!fs.existsSync(ARQUIVO_PAINEL)) {
+      fs.writeFileSync(ARQUIVO_PAINEL, JSON.stringify(DADOS_INICIAIS_PAINEL, null, 2));
+      return structuredClone(DADOS_INICIAIS_PAINEL);
+    }
+    const bruto = JSON.parse(fs.readFileSync(ARQUIVO_PAINEL, "utf8"));
+    return {
+      ...structuredClone(DADOS_INICIAIS_PAINEL),
+      ...bruto,
+      descricoes: { ...DADOS_INICIAIS_PAINEL.descricoes, ...(bruto.descricoes || {}) },
+      catalogos: { ...DADOS_INICIAIS_PAINEL.catalogos, ...(bruto.catalogos || {}) },
+      estoque: {
+        cc_normal: { ...(bruto.estoque?.cc_normal || {}) },
+        cc_full: { ...(bruto.estoque?.cc_full || {}) }
+      }
+    };
+  } catch (err) {
+    console.error("Erro ao carregar painel_dados.json:", err);
+    return structuredClone(DADOS_INICIAIS_PAINEL);
+  }
+}
+
+function salvarPainelDados(dados) {
+  fs.writeFileSync(ARQUIVO_PAINEL, JSON.stringify(dados, null, 2));
+}
+
+const etapaAdmin = new Map();
+
+function menuPrincipalAdmin() {
+  return new InlineKeyboard()
+    .text("📦 ADD Estoque", "adm_add_estoque")
+    .text("📚 Mudar Catálogo", "adm_mudar_catalogo")
+    .row()
+    .text("✏️ Mudar Descrição", "adm_mudar_desc")
+    .text("🔧 Manutenção", "adm_toggle_manut")
+    .row()
+    .text("📖 Guia / Comandos", "adm_guia_menu");
+}
+
+bot.command("admin", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  etapaAdmin.delete(ctx.from.id);
+
+  const dados = carregarPainelDados();
+  const totalNormal = Object.values(dados.estoque.cc_normal).reduce((acc, arr) => acc + arr.length, 0);
+  const totalFull = Object.values(dados.estoque.cc_full).reduce((acc, arr) => acc + arr.length, 0);
+
+  await ctx.reply(
+    `🛠️ <b>Painel de Administração</b>\n\n` +
+    `• Status: ${dados.manutencao ? "🔴 Em manutenção" : "🟢 Ativo"}\n` +
+    `• Estoque CC Normal: <b>${totalNormal}</b>\n` +
+    `• Estoque CC Full: <b>${totalFull}</b>\n` +
+    `• Catálogos salvos: <b>${Object.keys(dados.catalogos).length}</b>`,
+    { parse_mode: "HTML", reply_markup: menuPrincipalAdmin() }
+  );
+});
+
+bot.command("cancelar", async (ctx) => {
+  if (!isAdmin(ctx)) return;
+  etapaAdmin.delete(ctx.from.id);
+  await ctx.reply("✅ Etapa cancelada. O que já estava salvo continua intacto.", {
+    reply_markup: menuPrincipalAdmin()
+  });
+});
+
+bot.command("manutencao", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const arg = (ctx.match || "").trim().toLowerCase();
+  const dados = carregarPainelDados();
+
+  if (arg === "on" || arg === "ligar") {
+    dados.manutencao = true;
+  } else if (arg === "off" || arg === "desligar") {
+    dados.manutencao = false;
+  } else {
+    dados.manutencao = !dados.manutencao;
+  }
+
+  salvarPainelDados(dados);
+  await ctx.reply(
+    dados.manutencao
+      ? "🔴 <b>Modo manutenção LIGADO.</b> Usuários receberão aviso de manutenção."
+      : "🟢 <b>Modo manutenção DESLIGADO.</b> Operação normal liberada.",
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.callbackQuery("adm_toggle_manut", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  const dados = carregarPainelDados();
+  dados.manutencao = !dados.manutencao;
+  salvarPainelDados(dados);
+
+  await ctx.answerCallbackQuery({
+    text: dados.manutencao ? "Manutenção LIGADA" : "Manutenção DESLIGADA"
+  });
+  await ctx.editMessageText(
+    `🛠️ <b>Painel de Administração</b>\n\n` +
+    `• Status: ${dados.manutencao ? "🔴 Em manutenção" : "🟢 Ativo"}`,
+    { parse_mode: "HTML", reply_markup: menuPrincipalAdmin() }
+  );
+});
+
+function normalizarCategoriaEstoque(valor) {
+  const txt = String(valor || "").trim().toLowerCase();
+  if (txt.includes("full")) return "cc_full";
+  return "cc_normal";
+}
+
+function adicionarItemEstoque(dados, categoria, subcategoria, itemTexto) {
+  const cat = normalizarCategoriaEstoque(categoria);
+  const sub = String(subcategoria || "geral").trim().toLowerCase() || "geral";
+  if (!dados.estoque[cat]) dados.estoque[cat] = {};
+  if (!Array.isArray(dados.estoque[cat][sub])) dados.estoque[cat][sub] = [];
+
+  dados.estoque[cat][sub].push({
+    conteudo: String(itemTexto).trim(),
+    criadoEm: new Date().toISOString()
+  });
+
+  return dados.estoque[cat][sub].length;
+}
+
+function menuEstoqueAdmin() {
+  return new InlineKeyboard()
+    .text("➕ Item por item (Contínuo)", "adm_est_continuo")
+    .text("📚 Em lote (/addlote)", "adm_est_lote")
+    .row()
+    .text("⬅️ Voltar ao Painel", "adm_voltar_menu");
+}
+
+function menuEdicaoAdmin() {
+  return new InlineKeyboard()
+    .text("📚 Novo/Editar Catálogo", "adm_cat_novo")
+    .text("💰 Alterar Preço", "adm_preco_set")
+    .row()
+    .text("✏️ Alterar Descrição", "adm_desc_set")
+    .row()
+    .text("⬅️ Voltar ao Painel", "adm_voltar_menu");
+}
+
+const GUIA_COMANDOS = {
+  admin: "<b>/admin</b> — Abre o painel principal de administração com resumo de status, estoque e atalhos.",
+  cancelar: "<b>/cancelar</b> — Cancela a etapa atual de digitação ou adição sem perder o que já foi salvo.",
+  manutencao: "<b>/manutencao [on|off]</b> — Liga ou desliga o modo de manutenção do bot (ou alterna automaticamente).",
+  addlote: "<b>/addlote &lt;categoria&gt; &lt;subcategoria&gt;</b> (com os itens na mensagem ou em seguida) — Adiciona vários itens de uma vez separando cada item com <code>---</code>, mantendo o cartão e as informações auxiliares juntos.",
+  estoque: "<b>ADD Estoque (Contínuo)</b> — Entra no modo contínuo: cada mensagem enviada vira um item e o bot responde <code>Estoque X criado</code> até você usar <code>/cancelar</code> ou sair.",
+  catalogo: "<b>Catálogo e Preços</b> — Permite criar/atualizar catálogos e definir preços (ex.: <code>/setpreco cc_full ouro 45.00</code>) sem mexer no código.",
+  descricao: "<b>Descrições</b> — Permite alterar textos exibidos no bot (ex.: <code>/setdesc menu_principal Nova descrição</code>) na hora.",
+  saldo_pontos: "<b>Saldo e Pontos</b> — Comandos rápidos para ajustar saldo ou pontos de um usuário (ex.: <code>/addsaldo 123456 20</code> ou <code>/addpontos 123456 50</code>).",
+  disparo: "<b>/disparo &lt;mensagem&gt;</b> — Envia um comunicado para os IDs cadastrados ou informados no bot.",
+  ajuda: "<b>/ajuda</b> — Exibe a lista completa de comandos e explicações direto no Telegram."
+};
+
+bot.callbackQuery("adm_voltar_menu", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  etapaAdmin.delete(ctx.from.id);
+  const dados = carregarPainelDados();
+  const totalNormal = Object.values(dados.estoque.cc_normal).reduce((acc, arr) => acc + arr.length, 0);
+  const totalFull = Object.values(dados.estoque.cc_full).reduce((acc, arr) => acc + arr.length, 0);
+
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageText(
+    `🛠️ <b>Painel de Administração</b>\n\n` +
+    `• Status: ${dados.manutencao ? "🔴 Em manutenção" : "🟢 Ativo"}\n` +
+    `• Estoque CC Normal: <b>${totalNormal}</b>\n` +
+    `• Estoque CC Full: <b>${totalFull}</b>\n` +
+    `• Catálogos salvos: <b>${Object.keys(dados.catalogos).length}</b>`,
+    { parse_mode: "HTML", reply_markup: menuPrincipalAdmin() }
+  );
+});
+
+bot.callbackQuery("adm_add_estoque", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageText(
+    "📦 <b>Adicionar Estoque</b>\n\nEscolha como deseja enviar os itens:",
+    { parse_mode: "HTML", reply_markup: menuEstoqueAdmin() }
+  );
+});
+
+bot.callbackQuery("adm_est_continuo", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  etapaAdmin.set(ctx.from.id, { tipo: "aguardando_alvo_continuo" });
+  await ctx.reply(
+    "➕ <b>Estoque Contínuo (Item por Item)</b>\n\n" +
+    "Envie primeiro a <b>categoria e subcategoria</b> na mesma linha.\n" +
+    "Exemplo: <code>cc_full ouro</code> ou <code>cc_normal basico</code>\n\n" +
+    "Use /cancelar para sair.",
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.callbackQuery("adm_est_lote", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  etapaAdmin.set(ctx.from.id, { tipo: "aguardando_alvo_lote" });
+  await ctx.reply(
+    "📚 <b>Adicionar Estoque em Lote</b>\n\n" +
+    "Envie primeiro <b>categoria e subcategoria</b> (ex.: <code>cc_full ouro</code>).\n" +
+    "Depois você enviará os itens separados por <code>---</code> para manter cartão e informações auxiliares juntos.",
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.command("addlote", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const raw = (ctx.match || "").trim();
+  if (!raw) {
+    return ctx.reply(
+      "Use: <code>/addlote cc_full ouro</code> e envie os itens separados por <code>---</code> na próxima mensagem.",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const partesLinha = raw.split(/\s+/);
+  const categoria = normalizarCategoriaEstoque(partesLinha[0]);
+  const subcategoria = (partesLinha[1] || "geral").toLowerCase();
+  const restoNoComando = raw.slice(raw.indexOf(partesLinha[1] || partesLinha[0]) + (partesLinha[1] || partesLinha[0]).length).trim();
+
+  if (restoNoComando.includes("---")) {
+    const dados = carregarPainelDados();
+    const blocos = restoNoComando.split("---").map((b) => b.trim()).filter(Boolean);
+    let ultimoNumero = 0;
+    for (const bloco of blocos) {
+      ultimoNumero = adicionarItemEstoque(dados, categoria, subcategoria, bloco);
+    }
+    salvarPainelDados(dados);
+    return ctx.reply(
+      `✅ Lote salvo em <b>${categoria} / ${subcategoria}</b> (${blocos.length} item(ns)).\n` +
+      `Último registro: <b>Estoque ${ultimoNumero} criado</b>.`,
+      { parse_mode: "HTML" }
+    );
+  }
+
+  etapaAdmin.set(ctx.from.id, {
+    tipo: "recebendo_lote",
+    categoria,
+    subcategoria
+  });
+
+  await ctx.reply(
+    `📦 Alvo definido: <b>${categoria} / ${subcategoria}</b>.\n` +
+    "Agora envie todos os itens separados por <code>---</code> em uma mensagem. Use /cancelar para abortar.",
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.callbackQuery(["adm_mudar_catalogo", "adm_mudar_desc"], async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageText(
+    "⚙️ <b>Edição Dinâmica (Catálogo, Preço e Descrição)</b>\n\nEscolha o que deseja alterar:",
+    { parse_mode: "HTML", reply_markup: menuEdicaoAdmin() }
+  );
+});
+
+bot.callbackQuery("adm_cat_novo", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  etapaAdmin.set(ctx.from.id, { tipo: "set_catalogo" });
+  await ctx.reply(
+    "📚 Envie no formato:\n<code>chave_catalogo | Título | Preço</code>\n" +
+    "Exemplo: <code>cc_full_ouro | CC Full Ouro | 49.90</code>",
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.callbackQuery("adm_preco_set", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  etapaAdmin.set(ctx.from.id, { tipo: "set_preco" });
+  await ctx.reply(
+    "💰 Envie no formato:\n<code>chave_catalogo | novo_preco</code>\n" +
+    "Exemplo: <code>cc_full_ouro | 59.90</code>",
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.callbackQuery("adm_desc_set", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  etapaAdmin.set(ctx.from.id, { tipo: "set_desc" });
+  await ctx.reply(
+    "✏️ Envie no formato:\n<code>chave_descricao | Novo texto da descrição</code>\n" +
+    "Exemplo: <code>menu_inicial | Bem-vindo! Escolha uma opção abaixo.</code>",
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.command("setpreco", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const texto = (ctx.match || "").trim();
+  const [chave, precoRaw] = texto.includes("|") ? texto.split("|").map((s) => s.trim()) : texto.split(/\s+/);
+  const preco = Number(String(precoRaw || "").replace(",", "."));
+  if (!chave || Number.isNaN(preco)) {
+    return ctx.reply("Use: <code>/setpreco chave_catalogo | 49.90</code>", { parse_mode: "HTML" });
+  }
+
+  const dados = carregarPainelDados();
+  dados.catalogos[chave] = {
+    ...(dados.catalogos[chave] || { titulo: chave }),
+    preco
+  };
+  salvarPainelDados(dados);
+  await ctx.reply(`✅ Preço de <b>${chave}</b> atualizado para <b>R$ ${preco.toFixed(2)}</b>.`, { parse_mode: "HTML" });
+});
+
+bot.command("setdesc", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const texto = (ctx.match || "").trim();
+  const idx = texto.indexOf("|");
+  if (idx === -1) {
+    return ctx.reply("Use: <code>/setdesc chave | Nova descrição</code>", { parse_mode: "HTML" });
+  }
+  const chave = texto.slice(0, idx).trim();
+  const valor = texto.slice(idx + 1).trim();
+  if (!chave || !valor) {
+    return ctx.reply("Informe a chave e o texto da descrição.", { parse_mode: "HTML" });
+  }
+
+  const dados = carregarPainelDados();
+  dados.descricoes[chave] = valor;
+  salvarPainelDados(dados);
+  await ctx.reply(`✅ Descrição <b>${chave}</b> salva com sucesso.`, { parse_mode: "HTML" });
+});
+
+bot.command("addsaldo", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const [userId, valorRaw] = (ctx.match || "").trim().split(/\s+/);
+  const valor = Number(String(valorRaw || "").replace(",", "."));
+  if (!userId || Number.isNaN(valor)) {
+    return ctx.reply("Use: <code>/addsaldo ID_USUARIO 25.00</code>", { parse_mode: "HTML" });
+  }
+
+  const dados = carregarPainelDados();
+  dados.saldos = dados.saldos || {};
+  dados.saldos[userId] = Number(((dados.saldos[userId] || 0) + valor).toFixed(2));
+  salvarPainelDados(dados);
+  await ctx.reply(`✅ Saldo do usuário <code>${userId}</code>: <b>R$ ${dados.saldos[userId].toFixed(2)}</b>`, { parse_mode: "HTML" });
+});
+
+bot.command("addpontos", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const [userId, ptsRaw] = (ctx.match || "").trim().split(/\s+/);
+  const pts = Number(ptsRaw);
+  if (!userId || Number.isNaN(pts)) {
+    return ctx.reply("Use: <code>/addpontos ID_USUARIO 50</code>", { parse_mode: "HTML" });
+  }
+
+  const dados = carregarPainelDados();
+  dados.pontos = dados.pontos || {};
+  dados.pontos[userId] = (dados.pontos[userId] || 0) + pts;
+  salvarPainelDados(dados);
+  await ctx.reply(`✅ Pontos do usuário <code>${userId}</code>: <b>${dados.pontos[userId]}</b>`, { parse_mode: "HTML" });
+});
+
+bot.command("disparo", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const msg = (ctx.match || "").trim();
+  if (!msg) return ctx.reply("Use: <code>/disparo Aviso importante para todos!</code>", { parse_mode: "HTML" });
+
+  const dados = carregarPainelDados();
+  const usuarios = Array.isArray(dados.usuarios) ? dados.usuarios : [];
+  let enviados = 0;
+  let falhas = 0;
+
+  for (const uid of usuarios) {
+    try {
+      await ctx.api.sendMessage(uid, `📢 <b>Aviso</b>\n\n${msg}`, { parse_mode: "HTML" });
+      enviados++;
+    } catch {
+      falhas++;
+    }
+  }
+
+  await ctx.reply(`📣 Disparo finalizado. Enviados: <b>${enviados}</b> | Falhas: <b>${falhas}</b>`, { parse_mode: "HTML" });
+});
+
+function tecladoGuiaComandos() {
+  return new InlineKeyboard()
+    .text("/admin", "guia_admin").text("/manutencao", "guia_manutencao").text("/cancelar", "guia_cancelar").row()
+    .text("/addlote", "guia_addlote").text("Estoque Contínuo", "guia_estoque").text("Catálogo/Preço", "guia_catalogo").row()
+    .text("Descrições", "guia_descricao").text("Saldo/Pontos", "guia_saldo_pontos").text("/disparo", "guia_disparo").row()
+    .text("⬅️ Voltar ao Painel", "adm_voltar_menu");
+}
+
+bot.callbackQuery("adm_guia_menu", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageText(
+    "📖 <b>Guia de Comandos e Funções</b>\n\nToque em um botão para ver como funciona:",
+    { parse_mode: "HTML", reply_markup: tecladoGuiaComandos() }
+  );
+});
+
+bot.callbackQuery(/^guia_(.+)$/, async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  const chave = ctx.match[1];
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageText(
+    `📖 <b>Detalhe do Comando</b>\n\n${GUIA_COMANDOS[chave] || "Comando disponível no painel."}`,
+    { parse_mode: "HTML", reply_markup: tecladoGuiaComandos() }
+  );
+});
+
+bot.command("ajuda", async (ctx) => {
+  if (!isAdmin(ctx)) return;
+  const texto = Object.values(GUIA_COMANDOS).join("\n\n");
+  await ctx.reply(`📖 <b>Guia Completo de Administração</b>\n\n${texto}`, {
+    parse_mode: "HTML",
+    reply_markup: tecladoGuiaComandos()
+  });
+});
+
+bot.on("message:text", async (ctx, next) => {
+  if (!isAdmin(ctx)) return next();
+  const texto = ctx.message.text;
+  if (texto.startsWith("/")) return next();
+
+  const etapa = etapaAdmin.get(ctx.from.id);
+  if (!etapa) return next();
+
+  const dados = carregarPainelDados();
+
+  if (etapa.tipo === "aguardando_alvo_continuo") {
+    const [catRaw, subRaw] = texto.trim().split(/\s+/);
+    const categoria = normalizarCategoriaEstoque(catRaw);
+    const subcategoria = (subRaw || "geral").toLowerCase();
+    etapaAdmin.set(ctx.from.id, { tipo: "estoque_continuo", categoria, subcategoria });
+    return ctx.reply(
+      `✅ Modo contínuo ativo em <b>${categoria} / ${subcategoria}</b>.\n` +
+      "Envie cada item na sua própria mensagem. Use /cancelar para encerrar.",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  if (etapa.tipo === "estoque_continuo") {
+    const numero = adicionarItemEstoque(dados, etapa.categoria, etapa.subcategoria, texto);
+    salvarPainelDados(dados);
+    return ctx.reply(`Estoque ${numero} criado`);
+  }
+
+  if (etapa.tipo === "aguardando_alvo_lote") {
+    const [catRaw, subRaw] = texto.trim().split(/\s+/);
+    const categoria = normalizarCategoriaEstoque(catRaw);
+    const subcategoria = (subRaw || "geral").toLowerCase();
+    etapaAdmin.set(ctx.from.id, { tipo: "recebendo_lote", categoria, subcategoria });
+    return ctx.reply(
+      `✅ Alvo <b>${categoria} / ${subcategoria}</b> salvo.\n` +
+      "Agora cole os itens separados por <code>---</code> na próxima mensagem.",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  if (etapa.tipo === "recebendo_lote") {
+    const blocos = texto.split("---").map((b) => b.trim()).filter(Boolean);
+    if (!blocos.length) {
+      return ctx.reply("⚠️ Nenhum item encontrado. Separe cada item com <code>---</code>.", { parse_mode: "HTML" });
+    }
+    let ultimoNumero = 0;
+    for (const bloco of blocos) {
+      ultimoNumero = adicionarItemEstoque(dados, etapa.categoria, etapa.subcategoria, bloco);
+    }
+    salvarPainelDados(dados);
+    etapaAdmin.delete(ctx.from.id);
+    return ctx.reply(
+      `✅ Lote salvo em <b>${etapa.categoria} / ${etapa.subcategoria}</b> (${blocos.length} item(ns)).\n` +
+      `Último registro: <b>Estoque ${ultimoNumero} criado</b>.`,
+      { parse_mode: "HTML" }
+    );
+  }
+
+  if (etapa.tipo === "set_catalogo") {
+    const [chave, titulo, precoRaw] = texto.split("|").map((s) => s.trim());
+    const preco = Number(String(precoRaw || "").replace(",", "."));
+    if (!chave || !titulo || Number.isNaN(preco)) {
+      return ctx.reply("⚠️ Formato inválido. Use: <code>chave | Título | 49.90</code>", { parse_mode: "HTML" });
+    }
+    dados.catalogos[chave] = { titulo, preco };
+    salvarPainelDados(dados);
+    etapaAdmin.delete(ctx.from.id);
+    return ctx.reply(`✅ Catálogo <b>${titulo}</b> (<code>${chave}</code>) salvo por <b>R$ ${preco.toFixed(2)}</b>.`, { parse_mode: "HTML" });
+  }
+
+  if (etapa.tipo === "set_preco") {
+    const [chave, precoRaw] = texto.split("|").map((s) => s.trim());
+    const preco = Number(String(precoRaw || "").replace(",", "."));
+    if (!chave || Number.isNaN(preco)) {
+      return ctx.reply("⚠️ Formato inválido. Use: <code>chave | 59.90</code>", { parse_mode: "HTML" });
+    }
+    dados.catalogos[chave] = { ...(dados.catalogos[chave] || { titulo: chave }), preco };
+    salvarPainelDados(dados);
+    etapaAdmin.delete(ctx.from.id);
+    return ctx.reply(`✅ Preço de <b>${chave}</b> atualizado para <b>R$ ${preco.toFixed(2)}</b>.`, { parse_mode: "HTML" });
+  }
+
+  if (etapa.tipo === "set_desc") {
+    const idx = texto.indexOf("|");
+    if (idx === -1) {
+      return ctx.reply("⚠️ Use: <code>chave | Nova descrição</code>", { parse_mode: "HTML" });
+    }
+    const chave = texto.slice(0, idx).trim();
+    const valor = texto.slice(idx + 1).trim();
+    if (!chave || !valor) {
+      return ctx.reply("⚠️ Informe a chave e o texto da descrição.", { parse_mode: "HTML" });
+    }
+    dados.descricoes[chave] = valor;
+    salvarPainelDados(dados);
+    etapaAdmin.delete(ctx.from.id);
+    return ctx.reply(`✅ Descrição <b>${chave}</b> salva.`, { parse_mode: "HTML" });
+  }
+
+  return next();
+});
+
+function listarResumoEstoque(dados) {
+  const linhas = [];
+  for (const [cat, subs] of Object.entries(dados.estoque || {})) {
+    for (const [sub, itens] of Object.entries(subs || {})) {
+      if (Array.isArray(itens) && itens.length > 0) {
+        linhas.push(`• <b>${cat}</b> / <b>${sub}</b>: <b>${itens.length}</b> item(ns)`);
+      }
+    }
+  }
+  return linhas.length ? linhas.join("\n") : "Nenhum item em estoque no momento.";
+}
+
+bot.command("verestoque", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const dados = carregarPainelDados();
+  const filtro = (ctx.match || "").trim().toLowerCase();
+
+  if (!filtro) {
+    return ctx.reply(
+      `📦 <b>Resumo do Estoque</b>\n\n${listarResumoEstoque(dados)}`,
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const [catRaw, subRaw] = filtro.split(/\s+/);
+  const cat = normalizarCategoriaEstoque(catRaw);
+  const sub = (subRaw || "geral").toLowerCase();
+  const lista = dados.estoque?.[cat]?.[sub] || [];
+
+  if (!lista.length) {
+    return ctx.reply(`⚠️ Nenhum item encontrado em <b>${cat} / ${sub}</b>.`, { parse_mode: "HTML" });
+  }
+
+  const preview = lista
+    .slice(0, 10)
+    .map((item, idx) => `<b>#${idx + 1}</b>: <code>${item.conteudo}</code>`)
+    .join("\n\n");
+
+  await ctx.reply(
+    `📦 <b>${cat} / ${sub}</b> (total: <b>${lista.length}</b>, mostrando até 10)\n\n${preview}`,
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.command("limparestoque", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const partes = (ctx.match || "").trim().split(/\s+/);
+  if (!partes[0]) {
+    return ctx.reply(
+      "Use: <code>/limparestoque cc_full ouro</code> para limpar uma subcategoria específica.",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const cat = normalizarCategoriaEstoque(partes[0]);
+  const sub = (partes[1] || "geral").toLowerCase();
+  const dados = carregarPainelDados();
+
+  if (!dados.estoque?.[cat]?.[sub]) {
+    return ctx.reply(`⚠️ Subcategoria <b>${cat} / ${sub}</b> já está vazia.`, { parse_mode: "HTML" });
+  }
+
+  const qtd = dados.estoque[cat][sub].length;
+  dados.estoque[cat][sub] = [];
+  salvarPainelDados(dados);
+
+  await ctx.reply(`🗑️ Removidos <b>${qtd}</b> item(ns) de <b>${cat} / ${sub}</b>.`, { parse_mode: "HTML" });
+});
+
+bot.command("vercat", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const dados = carregarPainelDados();
+  const entradas = Object.entries(dados.catalogos || {});
+  if (!entradas.length) {
+    return ctx.reply("📚 Nenhum catálogo cadastrado ainda.");
+  }
+  const texto = entradas
+    .map(([chave, info]) => {
+      const precoNum = Number(info?.preco ?? 0);
+      return `• <code>${chave}</code> — <b>${info?.titulo || chave}</b> (R$ ${Number.isNaN(precoNum) ? "0.00" : precoNum.toFixed(2)})`;
+    })
+    .join("\n");
+  await ctx.reply(`📚 <b>Catálogos Cadastrados</b>\n\n${texto}`, { parse_mode: "HTML" });
+});
+
+bot.command("delcat", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const chave = (ctx.match || "").trim();
+  if (!chave) return ctx.reply("Use: <code>/delcat chave_catalogo</code>", { parse_mode: "HTML" });
+
+  const dados = carregarPainelDados();
+  if (!dados.catalogos?.[chave]) {
+    return ctx.reply(`⚠️ Catálogo <code>${chave}</code> não encontrado.`, { parse_mode: "HTML" });
+  }
+  delete dados.catalogos[chave];
+  salvarPainelDados(dados);
+  await ctx.reply(`🗑️ Catálogo <code>${chave}</code> removido.`, { parse_mode: "HTML" });
+});
+
+bot.command("verdesc", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const dados = carregarPainelDados();
+  const entradas = Object.entries(dados.descricoes || {});
+  if (!entradas.length) {
+    return ctx.reply("✏️ Nenhuma descrição personalizada cadastrada ainda.");
+  }
+  const texto = entradas
+    .map(([chave, val]) => `• <code>${chave}</code>: ${val}`)
+    .join("\n");
+  await ctx.reply(`✏️ <b>Descrições Salvas</b>\n\n${texto}`, { parse_mode: "HTML" });
+});
+
+bot.command("deldesc", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const chave = (ctx.match || "").trim();
+  if (!chave) return ctx.reply("Use: <code>/deldesc chave_descricao</code>", { parse_mode: "HTML" });
+
+  const dados = carregarPainelDados();
+  if (!dados.descricoes?.[chave]) {
+    return ctx.reply(`⚠️ Descrição <code>${chave}</code> não encontrada.`, { parse_mode: "HTML" });
+  }
+  delete dados.descricoes[chave];
+  salvarPainelDados(dados);
+  await ctx.reply(`🗑️ Descrição <code>${chave}</code> removida.`, { parse_mode: "HTML" });
+});
+
+bot.command("versaldo", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const userId = (ctx.match || "").trim();
+  if (!userId) return ctx.reply("Use: <code>/versaldo ID_USUARIO</code>", { parse_mode: "HTML" });
+
+  const dados = carregarPainelDados();
+  const saldo = Number(dados.saldos?.[userId] || 0);
+  await ctx.reply(`💰 Saldo de <code>${userId}</code>: <b>R$ ${saldo.toFixed(2)}</b>`, { parse_mode: "HTML" });
+});
+
+bot.command("verpontos", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  const userId = (ctx.match || "").trim();
+  if (!userId) return ctx.reply("Use:
+                                
