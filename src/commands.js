@@ -2222,5 +2222,4 @@ bot.callbackQuery("adm_disparo_start", async (ctx) => {
   await ctx.answerCallbackQuery();
   etapaAdmin.set(ctx.from.id, { tipo: "disparo_msg" });
   await ctx.reply("📢 Envie a <b>mensagem de disparo</b> para os usuários cadastrados:", { parse_mode: "HTML" });
-});
-}     
+});   
