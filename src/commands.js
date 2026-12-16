@@ -230,6 +230,13 @@ function deveSimularSemLive(chance = 0.3) {
   return Math.random() < chance;
 }
 
+function esperarVerificacaoAleatoria(minSeg = 1, maxSeg = 120) {
+  const min = Math.max(1, Number(minSeg) || 1);
+  const max = Math.max(min, Number(maxSeg) || min);
+  const segundos = Math.floor(Math.random() * (max - min + 1)) + min;
+  return new Promise((resolve) => setTimeout(resolve, segundos * 1000));
+}
+
 export function registerCommands(bot) {
 
 bot.command("zerarhistorico", async (ctx) => {
