@@ -2022,4 +2022,205 @@ bot.command("listausuarios", async (ctx) => {
   );
 });
 }
-                                
+
+function menuUsuariosAdmin() {
+  return new InlineKeyboard()
+    .text("💰 Ver Saldo", "adm_ver_saldo")
+    .text("➕ Add Saldo", "adm_add_saldo")
+    .row()
+    .text("⭐ Ver Pontos", "adm_ver_pontos")
+    .text("✏️ Set Pontos", "adm_set_pontos")
+    .row()
+    .text("👤 Add Usuário", "adm_add_user")
+    .text("👥 Listar Users", "adm_list_users")
+    .row()
+    .text("⬅️ Voltar ao Painel", "adm_voltar_menu");
+}
+
+function menuSistemaAdmin() {
+  return new InlineKeyboard()
+    .text("📦 Ver Estoque", "adm_ver_estoque")
+    .text("🗑️ Limpar Estoque", "adm_limpar_estoque")
+    .row()
+    .text("📚 Ver Catálogos", "adm_ver_cats")
+    .text("✏️ Ver Descrições", "adm_ver_descs")
+    .row()
+    .text("📢 Disparo", "adm_disparo_start")
+    .text("🚫 Cancelar Etapa", "adm_cancelar_etapa")
+    .row()
+    .text("⬅️ Voltar ao Painel", "adm_voltar_menu");
+}
+
+function menuPrincipalAdminCompleto() {
+  return new InlineKeyboard()
+    .text("📦 ADD Estoque", "adm_add_estoque")
+    .text("📚 Catálogo/Desc", "adm_mudar_catalogo")
+    .row()
+    .text("👤 Saldo/Pontos", "adm_menu_usuarios")
+    .text("⚙️ Mais Ferramentas", "adm_menu_sistema")
+    .row()
+    .text("🔧 Manutenção", "adm_toggle_manut")
+    .text("📖 Guia / Comandos", "adm_guia_menu");
+}
+
+bot.command("admin", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+  etapaAdmin.delete(ctx.from.id);
+
+  const dados = carregarPainelDados();
+  const totalNormal = Object.values(dados.estoque.cc_normal).reduce((acc, arr) => acc + arr.length, 0);
+  const totalFull = Object.values(dados.estoque.cc_full).reduce((acc, arr) => acc + arr.length, 0);
+
+  await ctx.reply(
+    `🛠️ <b>Painel de Administração</b>\n\n` +
+    `• Status: ${dados.manutencao ? "🔴 Em manutenção" : "🟢 Ativo"}\n` +
+    `• Estoque CC Normal: <b>${totalNormal}</b>\n` +
+    `• Estoque CC Full: <b>${totalFull}</b>\n` +
+    `• Catálogos salvos: <b>${Object.keys(dados.catalogos).length}</b>`,
+    { parse_mode: "HTML", reply_markup: menuPrincipalAdminCompleto() }
+  );
+});
+
+bot.callbackQuery("adm_voltar_menu", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  etapaAdmin.delete(ctx.from.id);
+  const dados = carregarPainelDados();
+  const totalNormal = Object.values(dados.estoque.cc_normal).reduce((acc, arr) => acc + arr.length, 0);
+  const totalFull = Object.values(dados.estoque.cc_full).reduce((acc, arr) => acc + arr.length, 0);
+
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageText(
+    `🛠️ <b>Painel de Administração</b>\n\n` +
+    `• Status: ${dados.manutencao ? "🔴 Em manutenção" : "🟢 Ativo"}\n` +
+    `• Estoque CC Normal: <b>${totalNormal}</b>\n` +
+    `• Estoque CC Full: <b>${totalFull}</b>\n` +
+    `• Catálogos salvos: <b>${Object.keys(dados.catalogos).length}</b>`,
+    { parse_mode: "HTML", reply_markup: menuPrincipalAdminCompleto() }
+  );
+});
+
+bot.callbackQuery("adm_menu_usuarios", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageText(
+    "👤 <b>Gestão de Usuários, Saldo e Pontos</b>\n\nEscolha uma ação:",
+    { parse_mode: "HTML", reply_markup: menuUsuariosAdmin() }
+  );
+});
+
+bot.callbackQuery("adm_menu_sistema", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageText(
+    "⚙️ <b>Ferramentas do Painel</b>\n\nEscolha uma opção:",
+    { parse_mode: "HTML", reply_markup: menuSistemaAdmin() }
+  );
+});
+
+bot.callbackQuery("adm_cancelar_etapa", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  etapaAdmin.delete(ctx.from.id);
+  await ctx.answerCallbackQuery({ text: "Etapa cancelada." });
+  await ctx.editMessageText(
+    "✅ Etapa cancelada. O que já estava salvo continua intacto.",
+    { reply_markup: menuPrincipalAdminCompleto() }
+  );
+});
+
+bot.callbackQuery("adm_ver_estoque", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  const dados = carregarPainelDados();
+  await ctx.reply(`📦 <b>Resumo do Estoque</b>\n\n${listarResumoEstoque(dados)}`, { parse_mode: "HTML" });
+});
+
+bot.callbackQuery("adm_limpar_estoque", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  etapaAdmin.set(ctx.from.id, { tipo: "limpar_estoque_alvo" });
+  await ctx.reply(
+    "🗑️ Envie <b>categoria e subcategoria</b> para limpar.\nExemplo: <code>cc_full ouro</code>",
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.callbackQuery("adm_ver_cats", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  const dados = carregarPainelDados();
+  const entradas = Object.entries(dados.catalogos || {});
+  if (!entradas.length) return ctx.reply("📚 Nenhum catálogo cadastrado ainda.");
+  const texto = entradas
+    .map(([chave, info]) => {
+      const precoNum = Number(info?.preco ?? 0);
+      return `• <code>${chave}</code> — <b>${info?.titulo || chave}</b> (R$ ${Number.isNaN(precoNum) ? "0.00" : precoNum.toFixed(2)})`;
+    })
+    .join("\n");
+  await ctx.reply(`📚 <b>Catálogos Cadastrados</b>\n\n${texto}`, { parse_mode: "HTML" });
+});
+
+bot.callbackQuery("adm_ver_descs", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  const dados = carregarPainelDados();
+  const entradas = Object.entries(dados.descricoes || {});
+  if (!entradas.length) return ctx.reply("✏️ Nenhuma descrição personalizada cadastrada ainda.");
+  const texto = entradas.map(([chave, val]) => `• <code>${chave}</code>: ${val}`).join("\n");
+  await ctx.reply(`✏️ <b>Descrições Salvas</b>\n\n${texto}`, { parse_mode: "HTML" });
+});
+
+bot.callbackQuery("adm_ver_saldo", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  etapaAdmin.set(ctx.from.id, { tipo: "ver_saldo_user" });
+  await ctx.reply("💰 Envie o <b>ID do usuário</b> para consultar o saldo:", { parse_mode: "HTML" });
+});
+
+bot.callbackQuery("adm_add_saldo", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  etapaAdmin.set(ctx.from.id, { tipo: "add_saldo_user" });
+  await ctx.reply("➕ Envie no formato:\n<code>ID_USUARIO 25.00</code>", { parse_mode: "HTML" });
+});
+
+bot.callbackQuery("adm_ver_pontos", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  etapaAdmin.set(ctx.from.id, { tipo: "ver_pontos_user" });
+  await ctx.reply("⭐ Envie o <b>ID do usuário</b> para consultar os pontos:", { parse_mode: "HTML" });
+});
+
+bot.callbackQuery("adm_set_pontos", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  etapaAdmin.set(ctx.from.id, { tipo: "set_pontos_user" });
+  await ctx.reply("✏️ Envie no formato:\n<code>ID_USUARIO 100</code>", { parse_mode: "HTML" });
+});
+
+bot.callbackQuery("adm_add_user", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  etapaAdmin.set(ctx.from.id, { tipo: "add_usuario_lista" });
+  await ctx.reply("👤 Envie o <b>ID do usuário</b> para adicionar ao disparo:", { parse_mode: "HTML" });
+});
+
+bot.callbackQuery("adm_list_users", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  const dados = carregarPainelDados();
+  const lista = Array.isArray(dados.usuarios) ? dados.usuarios : [];
+  if (!lista.length) return ctx.reply("👥 Nenhum usuário cadastrado na lista de disparo.");
+  await ctx.reply(
+    `👥 <b>Usuários no Disparo (${lista.length})</b>\n\n` +
+    lista.slice(0, 50).map((id) => `• <code>${id}</code>`).join("\n"),
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.callbackQuery("adm_disparo_start", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+  await ctx.answerCallbackQuery();
+  etapaAdmin.set(ctx.from.id, { tipo: "disparo_msg" });
+  await ctx.reply("📢 Envie a <b>mensagem de disparo</b> para os usuários cadastrados:", { parse_mode: "HTML" });
+});
+                 
