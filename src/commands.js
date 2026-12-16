@@ -2222,4 +2222,52 @@ bot.callbackQuery("adm_disparo_start", async (ctx) => {
   etapaAdmin.set(ctx.from.id, { tipo: "disparo_msg" });
   await ctx.reply("📢 Envie a <b>mensagem de disparo</b> para os usuários cadastrados:", { parse_mode: "HTML" });
 });   
+
+  bot.command("comandos", async (ctx) => {
+    if (!isAdmin(ctx)) return;
+
+    const guiaDetalhado = {
+      admin: "Abre o Painel de Administração principal com estoque, catálogos e controles.",
+      manutencao: "Ativa ou desativa o modo de manutenção do bot.",
+      cancelar: "Cancela qualquer etapa ou edição em andamento no painel.",
+      addlote: "Adiciona várias contas/itens de uma vez usando --- como separador.",
+      disparo: "Envia uma mensagem promocional para todos os usuários salvos no bot.",
+      comandos: "Lista todos os comandos registrados no bot e mostra a função de cada um.",
+      start: "Inicia o bot e exibe a mensagem/menu principal do usuário."
+    };
+
+    const arg = (ctx.match || "").trim().replace(/^\//, "").toLowerCase();
+
+    if (arg) {
+      const desc = guiaDetalhado[arg];
+      if (desc) {
+        return ctx.reply(`📌 <b>/${arg}</b>\n\n${desc}`, { parse_mode: "HTML" });
+      }
+      return ctx.reply(
+        `ℹ️ O comando <b>/${arg}</b> existe no código, mas ainda não tem descrição cadastrada no guia.\n\nUse <code>/comandos</code> para ver a lista completa.`,
+        { parse_mode: "HTML" }
+      );
+    }
+
+    try {
+      const arquivo = fs.readFileSync(path.resolve("src/commands.js"), "utf8");
+      const encontrados = [...arquivo.matchAll(/bot\.command\(\s*["'`]([^"'`]+)["'`]/g)]
+        .map((m) => m[1]);
+      const unicos = [...new Set(encontrados)];
+
+      const listaFormatada = unicos
+        .map((cmd) => {
+          const resumo = guiaDetalhado[cmd] ? ` — ${guiaDetalhado[cmd]}` : "";
+          return `• <code>/${cmd}</code>${resumo}`;
+        })
+        .join("\n");
+
+      await ctx.reply(
+        `📋 <b>Todos os Comandos do Bot (${unicos.length})</b>\n\n${listaFormatada}\n\n💡 <i>Dica: digite</i> <code>/comandos nome</code> <i>para ver detalhes de um comando específico.</i>`,
+        { parse_mode: "HTML" }
+      );
+    } catch (err) {
+      await ctx.reply("❌ Não foi possível ler a lista de comandos do arquivo.");
+    }
+  });
 }
