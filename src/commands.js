@@ -1267,9 +1267,8 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
       typeof itemComprado === "string"
         ? itemComprado
         : itemComprado?.conteudo || "";
-    const textoLimpoBase = limparTextoProdutoEstoque(conteudoBruto);
-const textoLimpoBase = limparTextoProdutoEstoque(conteudoBruto);
-const conteudoLimpo = textoLimpoBase
+    const textoLimpoBaseUnitaria = limparTextoProdutoEstoque(conteudoBruto);
+const conteudoLimpo = textoLimpoBaseUnitaria
   .split("\n")
   .filter((linha) => {
     const l = linha.trim();
@@ -1290,7 +1289,8 @@ const conteudoLimpo = textoLimpoBase
   })
   .join("\n")
   .replace(/\n{3,}/g, "\n\n")
-  .trim();
+  .trim():
+
 
     const usuario = await registrarCompra(ctx.from.id, {
       categoria: "CC Full Unitária",
