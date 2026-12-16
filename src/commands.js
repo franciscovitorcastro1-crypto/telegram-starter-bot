@@ -1104,14 +1104,46 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
 
     const limiteTroca = formatarLimiteTroca(10);
 
-    const mensagemCompra =
-      `✅ Compra efetuada!\n` +
-      `- ${item.nivel}\n` +
-      `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
-      `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
-      `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA || 0).toFixed(2)}\n\n` +
-      `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
+    const textoBrutoSimples =
+  typeof item === "string"
+    ? item
+    : item?.conteudo || item?.texto || item?.dados || item?.cartao || item?.produto || "";
 
+const textoCartaoSimples = limparTextoProdutoEstoque(textoBrutoSimples)
+  .split("\n")
+  .filter((linha) => {
+    const l = linha.trim();
+    if (!l) return true;
+    if (
+      /^(?:-\s*)?(533020|ELO|CLASSIC|STANDARD|BLACK|INFINITE|BUSINESS|GOLD|PLATINUM|SIGNATURE|PREPAID|PR[EÉ][- ]?PAGO|NUBANK|NUBANK GOLD|NUBANK PLATINUM|NUBANK ULTRA|MASTER|MASTERCARD|VISA|AMEX|AMERICAN EXPRESS|HIPERCARD|DINERS|DINERS CLUB|DISCOVER|JCB|AURA|CABAL|SOROCRED|BANRISUL|BRADESCO|ITAU|ITA[UÚ]|SANTANDER|CAIXA|BB|BANCO DO BRASIL|INTER|C6|C6 BANK|ORIGINAL|PAN|NEON|NEXT|WILL|MERCADO PAGO|PICPAY|DIGIO|SAFRA|BTG)\b/i.test(
+        l
+      )
+    ) {
+      return false;
+    }
+    if (/^(?:-\s*)?Compra efetuada!?$/i.test(l)) return false;
+    if (/^(?:-\s*)?Pre[cç]o(?:\s+antigo)?:\s*R\$/i.test(l)) return false;
+    if (/^(?:-\s*)?(?:Novo\s+)?Saldo(?:\s+antigo)?:\s*R\$/i.test(l)) return false;
+    if (/^(?:-\s*)?Pontos(?:\s+recebidos)?:/i.test(l)) return false;
+    if (/^(?:-\s*)?(?:N[ií]vel|Item(?:\s+n[ií]vel)?|Categoria)(?:\s+antig[oa])?:/i.test(l)) {
+      return false;
+    }
+    if (/^(?:-\s*)?Tempo m[aá]ximo de troca/i.test(l)) return false;
+    return true;
+  })
+  .join("\n")
+  .replace(/\n{3,}/g, "\n\n")
+  .trim();
+
+const mensagemCompra =
+  `✅ Compra efetuada!\n` +
+  `- ${item.nivel}\n` +
+  `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
+  `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
+  `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA)}\n` +
+  (textoCartaoSimples ? `\n${textoCartaoSimples}\n` : `\n`) +
+  `⏳ Tempo máximo de troca de 10 minutos`;
+  
             await ctx.editMessageText(mensagemCompra, {
       reply_markup: new InlineKeyboard()
         .text("⬅️ Voltar ao início", "voltar_inicio")
