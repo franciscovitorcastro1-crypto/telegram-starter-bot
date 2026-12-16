@@ -2036,25 +2036,18 @@ bot.callbackQuery("adm_est_lote", async (ctx) => {
 });
 
   function limparTextoProdutoEstoque(texto) {
-  let limpo = String(texto || "").replace(/\r\n/g, "\n");
-
-  limpo = limpo.replace(
-    /✅\s*Compra efetuada![\s\S]*?(?=(?:💳\s*Produto:|País:|Cartão:|Bandeira:|Level:|Banco:|Formatado:|🆘\s*Dados auxiliares:|---|$))/gi,
-    ""
-  );
-
-  limpo = limpo.replace(
-    /^(?:✅\s*Compra efetuada!|(?:-\s*)?(?:Preço|Novo Saldo|Pontos recebidos)\s*[:=-][^\n]*|-\s*[A-ZÇÃÕÉÊÍÓÚ0-9 _./-]{2,})\s*$/gim,
-    ""
-  );
-
-  limpo = limpo.replace(
-    /⏳\s*Tempo máximo de troca[^\n]*(?:\n[^\n]*(?:troca|até|\d{2}\/\d{2}\/\d{4})[^\n]*)?/gi,
-    ""
-  );
-
-  return limpo
-    .replace(/[ \t]+\n/g, "\n")
+  return String(texto || "")
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .filter((l) => {
+      const t = l.trim();
+      if (/^[✅✔️]?\s*Compra efetuada!/i.test(t)) return false;
+      if (/^-\s*(Preço|Novo Saldo|Pontos recebidos)\s*:/i.test(t)) return false;
+      if (/^-\s*[A-ZÇÃÕÉÊÍÓÚ0-9 _./-]{2,40}$/.test(t) && !t.includes("|")) return false;
+      if (/^[⏳⌛]?\s*Tempo máximo de troca/i.test(t)) return false;
+      return true;
+    })
+    .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
   }
