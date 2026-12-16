@@ -1156,17 +1156,21 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
     }
             
 
-    const termoLower = termo.toLowerCase();
+        const termoLower = termo.toLowerCase();
     const dados = carregarPainelDados();
+    const bancoUsuarios = await lerBanco();
 
     const todosItens = [];
-    const estoques = dados.estoques || {};
-    for (const [cat, subMap] of Object.entries(estoques)) {
+    const estoqueGeral = dados.estoque || {};
+    for (const [cat, subMap] of Object.entries(estoqueGeral)) {
       if (!subMap || typeof subMap !== "object") continue;
       for (const [sub, lista] of Object.entries(subMap)) {
         if (!Array.isArray(lista)) continue;
         lista.forEach((item, index) => {
-          const textoItem = typeof item === "string" ? item : JSON.stringify(item);
+          const textoItem =
+            typeof item === "string"
+              ? item
+              : item?.conteudo || JSON.stringify(item);
           todosItens.push({ cat, sub, index, raw: item, texto: textoItem });
         });
       }
