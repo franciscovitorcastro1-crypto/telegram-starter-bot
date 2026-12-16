@@ -1102,7 +1102,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
         }
       
     const texto = ctx.inlineQuery.query.trim();
-    const partes = texto.split(/\s+/);
+    const partes = (typeof texto !== "undefined" ? texto : "").trim().split(/\s+/);
 
     let tipo = "";
     let termo = "";
@@ -1115,57 +1115,163 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
       termo = partes.slice(1).join(" ").trim();
     }
 
-    let titulo = "💳 Pesquisa CC Full (Demonstração)";
-    let descricao = termo
-      ? `Pesquisando "${termo}"...`
-      : "Digite o que deseja pesquisar após o filtro.";
-
-    if (tipo === "bin") {
-      titulo = termo ? `🔐 BIN: ${termo}` : "🔐 Pesquisar BIN";
-      descricao = termo
-        ? `Demonstração para BIN: ${termo}`
-        : "Digite o número ou termo da BIN (ex.: BIM)";
-    } else if (tipo === "bank") {
-      titulo = termo ? `🏦 Bank: ${termo}` : "🏦 Pesquisar bank";
-      descricao = termo
-        ? `Demonstração para bank: ${termo}`
-        : "Digite o nome do banco";
-    } else if (tipo === "vendor") {
-      titulo = termo ? `🏳️ Bandeira: ${termo}` : "🏳️ Pesquisa bandeira";
-      descricao = termo
-        ? `Demonstração para bandeira: ${termo}`
-        : "Digite a bandeira (ex.: branca)";
-    } else if (tipo === "level") {
-      titulo = termo ? `🔰 Level: ${termo}` : "🔰 Pesquisar level";
-      descricao = termo
-        ? `Demonstração para level: ${termo}`
-        : "Digite o level do cartão";
-    } else if (tipo === "country") {
-      titulo = termo ? `🌎 País: ${termo}` : "🌎 Pesquisa país";
-      descricao = termo
-        ? `Demonstração para país: ${termo}`
-        : "Digite o país";
+    // Quando ainda não digitou nada após o filtro
+    if (!termo) {
+      await ctx.answerInlineQuery(
+        [
+          {
+            type: "article",
+            id: "nada_digitado",
+            title: "Nada foi digitado",
+            description: "Comece a digitar para dar início a pesquisa",
+            input_message_content: {
+              message_text: "🔎 Digite um termo após o filtro para pesquisar no estoque."
+            }
+          }
+        ],
+        { cache_time: 0 }
+      );
+      return;
     }
 
-    await ctx.answerInlineQuery(
-      [
-        {
-          type: "article",
-          id: "cc_full_busca_demo",
-          title: titulo,
-          description: descricao,
-          input_message_content: {
-            message_text:
-              `${titulo}\n\n` +
-              `Filtro: ${tipo || "geral"}\n` +
-              `Busca: ${termo || "não informada"}\n\n` +
-              "Modo de demonstração (sem cobrança real)."
+    const termoLower = termo.toLowerCase();
+    const dados = carregarPainelDados();
+
+    const todosItens = [];
+    const estoques = dados.estoques || {};
+    for (const [cat, subMap] of Object.entries(estoques)) {
+      if (!subMap || typeof subMap !== "object") continue;
+      for (const [sub, lista] of Object.entries(subMap)) {
+        if (!Array.isArray(lista)) continue;
+        lista.forEach((item, index) => {
+          const textoItem = typeof item === "string" ? item : JSON.stringify(item);
+          todosItens.push({ cat, sub, index, raw: item, texto: textoItem });
+        });
+      }
+    }
+
+    const bateFiltro = (entry) => {
+      const t = entry.texto.toLowerCase();
+      if (tipo === "vendor" && termoLower === "master") {
+        return t.includes("master");
+      }
+      return t.includes(termoLower);
+    };
+
+    const encontrados = todosItens.filter(bateFiltro);
+    const totalBase = todosItens.length;
+
+    if (!encontrados.length) {
+      await ctx.answerInlineQuery(
+        [
+          {
+            type: "article",
+            id: "sem_resultado",
+            title: `0/${totalBase} CCs foram encontrados`,
+            description: `Nenhum resultado para "${termo}"`,
+            input_message_content: {
+              message_text: `🔎 Nenhum item disponível para <b>${termo}</b>.`,
+              parse_mode: "HTML"
+            }
           }
+        ],
+        { cache_time: 0 }
+      );
+      return;
+    }
+
+    const extrairCampo = (str, regex) => {
+      const m = str.match(regex);
+      return m ? m[1].trim() : "";
+    };
+
+    const userId = ctx.from?.id;
+    const usuarioInfo = (dados.usuariosDados && dados.usuariosDados[userId]) || {};
+    const saldoUser = Number(usuarioInfo.saldo || 0).toFixed(2).replace(".", ",");
+    const pontosUser = Number(usuarioInfo.pontos || 0).toFixed(2).replace(".", ",");
+    const valorPontos = (Number(usuarioInfo.pontos || 0) * 0.2).toFixed(2).replace(".", ",");
+
+    const results = [
+      {
+        type: "article",
+        id: "resumo_busca",
+        title: `🔍 ${encontrados.length}/${totalBase} CCs foram encontrados`,
+        description: "Escolha uma das opções abaixo:",
+        input_message_content: {
+          message_text: `🔍 <b>${encontrados.length}/${totalBase} CCs foram encontrados</b> para <b>${termo}</b>.`,
+          parse_mode: "HTML"
         }
-      ],
-      { cache_time: 0 }
-    );
-  });
+      }
+    ];
+
+    encontrados.slice(0, 49).forEach((entry, idx) => {
+      const txt = entry.texto;
+      const numeroCartao = extrairCampo(txt, /(?:cart[aã]o|cc|numero)\s*:\s*([0-9]{6,16})/i);
+      const bin =
+        extrairCampo(txt, /bin\s*:\s*([0-9]{6})/i) ||
+        (numeroCartao ? numeroCartao.slice(0, 6) : "000000");
+      const cartaoMascarado = `${bin}**********`;
+      const validade = extrairCampo(txt, /validade\s*:\s*([^\n|]+)/i) || "N/A";
+      const pais = extrairCampo(txt, /pa[ií]s\s*:\s*([^\n|]+)/i) || "Brasil";
+      const bandeira = extrairCampo(txt, /bandeira\s*:\s*([^\n|]+)/i) || "VISA";
+      const level = extrairCampo(txt, /level\s*:\s*([^\n|]+)/i) || "STANDARD";
+      const banco = extrairCampo(txt, /banco\s*:\s*([^\n|]+)/i) || "BANCO";
+
+      const temCpf = /cpf\s*:\s*(?!não|nao|sem|x|null|undefined|-|$)/i.test(txt);
+      const temNome = /(?:nome|titular)\s*:\s*(?!não|nao|sem|x|null|undefined|-|$)/i.test(txt);
+      const temOutras = /(?:outras|info|aux)\s*:\s*(?!não|nao|sem|x|null|undefined|-|$)/i.test(txt);
+
+      const statusCpf = temCpf ? "✅" : "❌";
+      const statusNome = temNome ? "✅" : "❌";
+      const statusOutras = temOutras ? "✅" : "❌";
+
+      const precoMapa = dados.precos || {};
+      const preco =
+        precoMapa[`${entry.cat}_${level.toLowerCase()}`] ||
+        precoMapa[entry.cat] ||
+        "30";
+
+      const detalheMensagem = [
+        `Cartão: <code>${cartaoMascarado}</code>`,
+        `Validade: <i>${validade}</i>`,
+        `Cvv: <code>***</code>`,
+        `País: 🇧🇷 <i>${pais}</i>`,
+        `Bandeira: <i>${bandeira.toUpperCase()}</i>`,
+        `Level: <i>${level.toUpperCase()}</i>`,
+        `Banco: <i>${banco.toUpperCase()}</i>`,
+        `CPF: ${statusCpf}`,
+        `Nome: ${statusNome}`,
+        `Outras informações: ${statusOutras}`,
+        ``,
+        `Valor: <i>R$ ${preco}</i>`,
+        ``,
+        `🏦 <b>Carteira:</b>`,
+        `├ 🆔 <b>ID:</b> <code>${userId}</code>`,
+        `├ 💰 <b>Saldo:</b> R$ ${saldoUser}`,
+        `└ 💎 <b>Pontos:</b> ${pontosUser} (~R$${valorPontos})`
+      ].join("\n");
+
+      results.push({
+        type: "article",
+        id: `cc_${idx}_${bin}`,
+        title: `R$ ${preco} - ${bin} - ${banco.toUpperCase()}`,
+        description: `Level: ${level.toUpperCase()} - CPF: ${statusCpf}\nValidade: ${validade} - Nome: ${statusNome}`,
+        input_message_content: {
+          message_text: detalheMensagem,
+          parse_mode: "HTML"
+        },
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: "💳 Comprar esse cc", callback_data: `buy_cc_${entry.cat}_${entry.sub}_${entry.index}` }],
+            [{ text: "🔍 Comprar dessa bin e data", callback_data: `buy_bindata_${bin}_${validade}` }],
+            [{ text: "🏦 Comprar desse banco", callback_data: `buy_bank_${banco.slice(0, 20)}` }]
+          ]
+        }
+      });
+    });
+
+   await ctx.answerInlineQuery(results, { cache_time: 0 });
+      
   
   // COMANDO EXCLUSIVO DO DONO
 
