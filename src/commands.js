@@ -1186,10 +1186,11 @@ const categoriaAlvo = isFull ? "cc_full" : "cc_normal";
 
   if (tipo === "vendor" || tipo === "bandeira") {
     if (termoLower === "visa") {
-      return t.includes("visa") && !t.includes("master");
+      // Exige "visa" no texto E impede que um BIN iniciado por 55 (como 550209) passe como Visa
+      return t.includes("visa") && !t.includes("550209") && !t.includes("master");
     }
     if (termoLower === "master" || termoLower === "mastercard") {
-      return t.includes("master") || t.includes("mastercard");
+      return t.includes("master") || t.includes("mastercard") || t.includes("550209");
     }
     return t.includes(termoLower);
   }
