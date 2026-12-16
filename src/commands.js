@@ -416,10 +416,13 @@ Tags de execução automática (inclua no final quando o admin pedir para ligar/
         }
       );
 
-      const dados = await respostaApi.json();
+            const dados = await respostaApi.json();
+      if (dados?.error) {
+        return ctx.reply(`❌ Erro Gemini (${dados.error.code}): ${dados.error.message}`);
+      }
       let respostaIA =
         dados?.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "Sem resposta da API no momento.";
+        `Sem resposta da API no momento.\nFinish reason: ${dados?.candidates?.[0]?.finishReason || "nenhum"}`;
 
       const acoes = [];
       if (respostaIA.includes("[ACAO:CC_NORMAL_ON]")) {
