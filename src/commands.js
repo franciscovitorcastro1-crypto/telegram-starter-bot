@@ -1289,7 +1289,7 @@ const conteudoLimpo = textoLimpoBaseUnitaria
   })
   .join("\n")
   .replace(/\n{3,}/g, "\n\n")
-  .trim():
+  .trim()
 
 
     const usuario = await registrarCompra(ctx.from.id, {
