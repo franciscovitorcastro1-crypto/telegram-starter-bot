@@ -207,6 +207,14 @@ async function mostrarConta(ctx) {
 
 export function registerCommands(bot) {
 
+bot.command("zerarhistorico", async (ctx) => {
+  await atualizarUsuario(ctx.from.id, (usuario) => {
+    usuario.compras = [];
+  });
+
+  await ctx.reply("✅ Seu histórico de compras foi zerado!");
+});
+  
   bot.command("start", async (ctx) => {
     const codigoIndicacao = ctx.match?.trim();
 
