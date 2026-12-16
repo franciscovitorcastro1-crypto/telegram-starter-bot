@@ -1133,7 +1133,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
             id: "nada_digitado",
             title: "Nada foi digitado",
             description: "Comece a digitar para dar início a pesquisa",
-            thumbnail_url: "https://files.catbox.moe/tylpi3.jpg",
+            thumbnail_url: "https://files.catbox.moe/kosnjd.png",
             input_message_content: {
               message_text: msgNadaDigitado,
               parse_mode: "HTML"
@@ -1230,6 +1230,79 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
       }
     ];
 
+function pegarThumbnailPorBandeira(textoItem = "") {
+  const t = String(textoItem).toLowerCase();
+
+  const matchBandeira = t.match(/(?:bandeira|vendor)\s*[:=-]\s*([^\n\r|]+)/i);
+  const bandeiraTexto = matchBandeira ? matchBandeira[1].trim() : "";
+
+  const matchBanco = t.match(/(?:banco|bank)\s*[:=-]\s*([^\n\r|]+)/i);
+  const bancoTexto = matchBanco ? matchBanco[1].trim() : "";
+
+  const matchCartao =
+    t.match(/(?:cart[aã]o|cc|numero|n[uú]mero)\s*[:=-]?\s*(\d{6,16})/i) ||
+    t.match(/\b(\d{6,16})\b/);
+  const bin = matchCartao ? matchCartao[1].slice(0, 6) : "";
+
+  const URLS = {
+    mastercard: "https://files.catbox.moe/kosnjd.png",
+    visa: "https://files.catbox.moe/ofg9ga.png",
+    elo: "https://files.catbox.moe/zvp7xc.png",
+    amex: "https://files.catbox.moe/fbg6xo.png",
+    hipercard: "https://files.catbox.moe/iihkx3.png",
+    nubank: "https://files.catbox.moe/tydo20.png",
+    itau: "https://files.catbox.moe/mz4efn.png",
+    santander: "https://files.catbox.moe/7tvj79.png",
+    padrao: "https://files.catbox.moe/c5rzv6.jpg",
+  };
+
+  if (bandeiraTexto.includes("master") || /^5[1-5]|^2[2-7]/.test(bin)) {
+    return URLS.mastercard;
+  }
+  if (bandeiraTexto.includes("visa") || bin.startsWith("4")) {
+    return URLS.visa;
+  }
+  if (bandeiraTexto.includes("elo")) {
+    return URLS.elo;
+  }
+  if (
+    bandeiraTexto.includes("amex") ||
+    bandeiraTexto.includes("american") ||
+    bandeiraTexto.includes("americam") ||
+    /^3[47]/.test(bin)
+  ) {
+    return URLS.amex;
+  }
+  if (bandeiraTexto.includes("hiper")) {
+    return URLS.hipercard;
+  }
+  if (
+    bandeiraTexto.includes("nubank") ||
+    bancoTexto.includes("nubank") ||
+    /\bnubank\b/.test(t)
+  ) {
+    return URLS.nubank;
+  }
+  if (
+    bandeiraTexto.includes("itau") ||
+    bandeiraTexto.includes("itaú") ||
+    bancoTexto.includes("itau") ||
+    bancoTexto.includes("itaú") ||
+    /\bita[uú]\b/.test(t)
+  ) {
+    return URLS.itau;
+  }
+  if (
+    bandeiraTexto.includes("santander") ||
+    bancoTexto.includes("santander") ||
+    /\bsantander\b/.test(t)
+  ) {
+    return URLS.santander;
+  }
+
+  return URLS.padrao;
+}
+      
     encontrados.slice(0, 49).forEach((entry, idx) => {
       const txt = entry.texto;
       const numeroCartao = extrairCampo(txt, /(?:cart[aã]o|cc|numero)\s*:\s*([0-9]{6,16})/i);
@@ -1282,6 +1355,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
         id: `cc_${idx}_${bin}`,
         title: `R$ ${preco} - ${bin} - ${banco.toUpperCase()}`,
         description: `Level: ${level.toUpperCase()} - CPF: ${statusCpf}\nValidade: ${validade} - Nome: ${statusNome}`,
+        thumbnail_url: pegarThumbnailPorBandeira(txt),
         input_message_content: {
           message_text: detalheMensagem,
           parse_mode: "HTML"
