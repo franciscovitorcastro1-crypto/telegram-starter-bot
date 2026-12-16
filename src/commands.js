@@ -669,13 +669,18 @@ bot.callbackQuery("comprar_cc", async (ctx) => {
     .toFixed(2)
     .replace(".", ",");
 
-  const tecladoComprarCc = new InlineKeyboard()
-    .text("💳 CC", "cc_simples")
-    .row()
-    .text("🪪 CC Full", "cc_full")
-    .row()
-    .text("⬅️ Voltar", "voltar_inicio");
+    const tecladoComprarCc = new InlineKeyboard();
 
+  if (opcaoCcAtiva("cc_normal")) {
+    tecladoComprarCc.text("💳 CC", "cc_simples").row();
+  }
+
+  if (opcaoCcAtiva("cc_full")) {
+    tecladoComprarCc.text("🪪 CC Full", "cc_full").row();
+  }
+
+  tecladoComprarCc.text("⬅️ Voltar", "voltar_inicio");
+  
   await ctx.editMessageText(
     "💳 Comprar CC\n\n" +
 "Status do Checker: ✅\n\n" +
