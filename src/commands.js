@@ -1,6 +1,7 @@
-
 import { InlineKeyboard } from "grammy";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import fs from "fs";
+import path from "path";
 
 const imagem = "https://files.catbox.moe/elvg8q.jpg";
 
@@ -1294,10 +1295,6 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
       "Use /start para abrir o menu principal."
     );
   });
-
-import fs from "fs";
-import path from "path";
-
 
 const ADMIN_IDS = [5571184130];
 
