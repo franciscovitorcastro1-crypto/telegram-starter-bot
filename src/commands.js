@@ -1271,7 +1271,8 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
     });
 
    await ctx.answerInlineQuery(results, { cache_time: 0 });
-      
+    });
+  
   
   // COMANDO EXCLUSIVO DO DONO
 
