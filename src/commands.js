@@ -291,7 +291,7 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
     // HISTÓRICO
   
   bot.callbackQuery("conta_historico", async (ctx) => {
-        await ctx.answerCallbackQuery();
+      await ctx.answerCallbackQuery();
 
     const usuario = await buscarUsuario(ctx.from.id);
     const compras = Array.isArray(usuario.compras) ? usuario.compras.slice(0, 50) : [];
@@ -308,7 +308,7 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
       );
     }
 
-            const linhas = compras.map((c) => {
+    const linhas = compras.map((c) => {
       const bruto = String(c.dados || c.numero || c.card || c.detalhes || c.descricao || "");
 
       const linhaComPipe = bruto
@@ -328,7 +328,17 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
       return "Sem numeração ✅";
     });
 
- });
+    const texto =
+      "💳 Histórico de compras\n" +
+      "- Consulte seu histórico de 50 ultimas compras.\n\n" +
+      linhas.join("\n");
+
+    await ctx.editMessageText(texto.slice(0, 4000), {
+      reply_markup: new InlineKeyboard()
+        .text("⬅️ Voltar", "conta")
+    });
+  });
+    
   
   // AFILIADO
 
