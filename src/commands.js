@@ -2129,6 +2129,84 @@ bot.command("limparestoque", async (ctx) => {
     );
   }
 
+  const cat = normalizarCategoriaEstoque(partes[0]);
+  const sub = (partes[1] || "geral").toLowerCase();
+  const dados = carregarPainelDados();
+
+  if (!dados.estoque?.[cat]?.[sub]) {
+    return ctx.reply(`⚠️ Nenhum estoque encontrado em <b>${cat} / ${sub}</b>.`, { parse_mode: "HTML" });
+  }
+
+  dados.estoque[cat][sub] = [];
+  salvarPainelDados(dados);
+  await ctx.reply(`🗑️ Estoque de <b>${cat} / ${sub}</b> limpo com sucesso.`, { parse_mode: "HTML" });
+});
+
+  bot.command("acoes", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+
+  const idAlvo = (ctx.match || "").trim().replace(/\D+/g, "");
+  if (!idAlvo) {
+    return ctx.reply(
+      "Use: <code>/acoes ID_DO_USUARIO</code>\n" +
+        "Exemplo: <code>/acoes 5571184130</code>",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const banco = await lerBanco();
+  const painel = carregarPainelDados();
+  const user = banco?.[idAlvo];
+
+  const saldoBanco = Number(user?.saldo ?? painel?.saldos?.[idAlvo] ?? 0);
+  const pontosBanco = Number(user?.pontos ?? painel?.pontos?.[idAlvo] ?? 0);
+  const compras = Array.isArray(user?.compras) ? user.compras : [];
+
+  const referidosCount = Object.values(banco || {}).filter(
+    (u) => String(u?.indicadoPor || "") === String(idAlvo)
+  ).length;
+
+  if (!user && painel?.saldos?.[idAlvo] === undefined && painel?.pontos?.[idAlvo] === undefined) {
+    return ctx.reply(
+      `⚠️ Nenhum registro encontrado para o ID <code>${idAlvo}</code>.`,
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const ultima = compras[0] || null;
+  const resumoUltima = ultima
+    ? `• Data: <code>${ultima.data || "N/A"}</code>\n` +
+      `• Tipo/Cat: <b>${ultima.categoria || "Registro"}</b> — ${ultima.descricao || ""}\n` +
+      `• Valor: <b>R$ ${formatarSaldo(ultima.valor || 0)}</b> | Pontos: <b>${ultima.pontos ?? 0}</b>\n` +
+      `• Saldo após: <b>R$ ${formatarSaldo(ultima.saldoAposCompra ?? saldoBanco)}</b>`
+    : "• Nenhuma compra ou resgate registrado no histórico.";
+
+  const linhasRegistros = compras.slice(0, 20).map((c, i) => {
+    const cabecalho =
+      `<b>#${i + 1}</b> [${c.id || "SEM-ID"}] • <code>${c.data || "Sem data"}</code>\n` +
+      `├ <b>${c.categoria || "Ação"}</b>: ${c.descricao || "Sem descrição"}\n` +
+      `├ Valor: R$ ${formatarSaldo(c.valor || 0)} | Pontos: ${c.pontos ?? 0} | Saldo após: R$ ${formatarSaldo(c.saldoAposCompra ?? 0)}`;
+
+    const det = c.detalhes ? `\n└ Detalhes: <code>${String(c.detalhes).replace(/\n+/g, " | ").slice(0, 180)}</code>` : "";
+    return cabecalho + det;
+  });
+
+  const textoFinal =
+    `🕵️ <b>Relatório Completo — ID <code>${idAlvo}</code></b>\n\n` +
+    `💰 <b>Saldo:</b> R$ ${formatarSaldo(saldoBanco)}\n` +
+    `💎 <b>Pontos:</b> ${pontosBanco}\n` +
+    `🔔 <b>Notificações:</b> ${user?.notificacoes === false ? "🔕 Desligadas" : "🔔 Ligadas"}\n` +
+    `📢 <b>Indicado por:</b> <code>${user?.indicadoPor || "Ninguém"}</code>\n` +
+    `👥 <b>Indicados por ele:</b> ${referidosCount}\n` +
+    `💸 <b>Comissão afiliado:</b> R$ ${formatarSaldo(user?.comissaoAfiliado || 0)}\n` +
+    `🧾 <b>Total de registros no histórico:</b> ${compras.length}\n\n` +
+    `🕒 <b>Última ação/compra:</b>\n${resumoUltima}\n\n` +
+    `📜 <b>Registros (até 20 mais recentes):</b>\n` +
+    (linhasRegistros.length ? linhasRegistros.join("\n\n") : "Nenhum registro detalhado.");
+
+  await ctx.reply(textoFinal.slice(0, 4050), { parse_mode: "HTML" });
+});
+
 bot.command("removerestoque", async (ctx) => {
   if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
 
