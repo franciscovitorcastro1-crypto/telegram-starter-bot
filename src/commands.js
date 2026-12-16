@@ -1115,6 +1115,9 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
       termo = partes.slice(1).join(" ").trim();
     }
 
+const isFull = (partes[0] || "").toLowerCase() === "search_full";
+const categoriaAlvo = isFull ? "cc_full" : "cc_normal";
+      
          // Quando ainda não digitou nada após o filtro
     if (!termo) {
       const prefixo = (partes[0] || "").toLowerCase() === "search_full"
@@ -1163,6 +1166,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
     const todosItens = [];
     const estoqueGeral = dados.estoque || {};
     for (const [cat, subMap] of Object.entries(estoqueGeral)) {
+    if (cat !== categoriaAlvo) continue;
       if (!subMap || typeof subMap !== "object") continue;
       for (const [sub, lista] of Object.entries(subMap)) {
         if (!Array.isArray(lista)) continue;
