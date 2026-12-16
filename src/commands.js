@@ -1306,7 +1306,7 @@ function isAdmin(ctx) {
   return Boolean(ctx.from && ADMIN_IDS.includes(ctx.from.id));
 }
 
-const ARQUIVO_PAINEL = path.join(__dirname, "painel_dados.json");
+const ARQUIVO_PAINEL = path.resolve("painel_dados.json");
 
 const DADOS_INICIAIS_PAINEL = {
   manutencao: false,
