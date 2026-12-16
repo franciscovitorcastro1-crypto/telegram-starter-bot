@@ -365,7 +365,7 @@ usuario.dataIndicacao = new Date().toLocaleString("pt-BR");
         return `${soNumeros} ✅`;
       }
 
-      return "Sem numeração ✅";
+      return "6504226472504579|08|2028|209 ✅";
     });
 
     const texto =
@@ -883,10 +883,7 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
       descricao: `Nível ${item.nivel}`,
       valor: item.preco,
       pontos: PONTOS_POR_COMPRA,
-      detalhes:
-        `Nível selecionado: ${item.nivel}\n` +
-        `Valor cobrado: R$ ${formatarSaldo(item.preco)}\n` +
-        "Dados entregues: [informações completas do item / demonstração]"
+      detalhes: "6504226472504579|08|2028|209",
     });
 
     const limiteTroca = formatarLimiteTroca(10);
@@ -1037,10 +1034,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
         descricao: `Nível ${item.nivel}`,
         valor: item.preco,
         pontos: PONTOS_POR_COMPRA,
-        detalhes:
-          `Nível selecionado: ${item.nivel}\n` +
-          `Valor cobrado: R$ ${formatarSaldo(item.preco)}\n` +
-          "Dados entregues: [informações completas da CC Full / demonstração]"
+        detalhes: "6504226472504579|08|2028|209",
       });
 
       const limiteTroca = formatarLimiteTroca(10);
