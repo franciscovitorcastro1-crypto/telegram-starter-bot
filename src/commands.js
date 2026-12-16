@@ -1261,6 +1261,14 @@ const categoriaAlvo = isFull ? "cc_full" : "cc_normal";
 function pegarThumbnailPorBandeira(textoItem = "") {
   const t = String(textoItem).toLowerCase();
 
+  const dadosThumb = carregarPainelDados();
+  const thumbsSalvas = dadosThumb?.thumbnails || {};
+  for (const [chave, url] of Object.entries(thumbsSalvas)) {
+    if (chave && url && t.includes(chave.toLowerCase())) {
+      return url;
+    }
+  }
+  
   const matchBandeira = t.match(/(?:bandeira|vendor)\s*[:=-]\s*([^\n\r|]+)/i);
   const bandeiraTexto = matchBandeira ? matchBandeira[1].trim() : "";
 
@@ -2121,19 +2129,357 @@ bot.command("limparestoque", async (ctx) => {
     );
   }
 
-  const cat = normalizarCategoriaEstoque(partes[0]);
-  const sub = (partes[1] || "geral").toLowerCase();
-  const dados = carregarPainelDados();
+bot.command("removerestoque", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
 
-  if (!dados.estoque?.[cat]?.[sub]) {
-    return ctx.reply(`⚠️ Subcategoria <b>${cat} / ${sub}</b> já está vazia.`, { parse_mode: "HTML" });
+  const partes = (ctx.match || "").trim().split(/\s+/);
+  const catRaw = partes[0];
+  const subRaw = partes[1];
+  const acaoRaw = partes[2];
+
+  if (!catRaw || !subRaw || !acaoRaw) {
+    return ctx.reply(
+      "<b>Como usar /removerestoque:</b>\n\n" +
+        "• Remover 1, 2, 3... itens do início:\n" +
+        "  <code>/removerestoque cc_normal black 2</code>\n\n" +
+        "• Remover posição específica (ex.: item 1):\n" +
+        "  <code>/removerestoque cc_normal black pos 1</code>",
+      { parse_mode: "HTML" }
+    );
   }
 
-  const qtd = dados.estoque[cat][sub].length;
-  dados.estoque[cat][sub] = [];
+  const cat = normalizarCategoriaEstoque(catRaw);
+  const sub = subRaw.toLowerCase();
+  const acao = acaoRaw.toLowerCase();
+  const dados = carregarPainelDados();
+  const lista = dados?.estoque?.[cat]?.[sub];
+
+  if (!Array.isArray(lista) || !lista.length) {
+    return ctx.reply(
+      `⚠️ Nenhum item encontrado em <b>${cat} / ${sub}</b>.`,
+      { parse_mode: "HTML" }
+    );
+  }
+
+  let resumo = "";
+
+  if (acao === "pos") {
+    const idx = Number(partes[3]) - 1;
+    if (!Number.isInteger(idx) || idx < 0 || idx >= lista.length) {
+      return ctx.reply(
+        `❌ Posição inválida. Use um número de <b>1</b> até <b>${lista.length}</b>.`,
+        { parse_mode: "HTML" }
+      );
+    }
+    lista.splice(idx, 1);
+    resumo = `🗑️ Removido o item <b>#${idx + 1}</b> de <b>${cat} / ${sub}</b>.`;
+  } else {
+    const qtd = Number(acao);
+    if (!Number.isInteger(qtd) || qtd <= 0) {
+      return ctx.reply(
+        "❌ Informe uma quantidade válida (ex.: <code>1</code>, <code>2</code>, <code>3</code>) ou <code>pos</code>.",
+        { parse_mode: "HTML" }
+      );
+    }
+    const removidos = lista.splice(0, qtd);
+    resumo = `🗑️ Removido(s) <b>${removidos.length}</b> item(ns) de <b>${cat} / ${sub}</b>.`;
+  }
+
   salvarPainelDados(dados);
 
-  await ctx.reply(`🗑️ Removidos <b>${qtd}</b> item(ns) de <b>${cat} / ${sub}</b>.`, { parse_mode: "HTML" });
+  return ctx.reply(
+    `${resumo}\n📦 Restante em <b>${cat} / ${sub}</b>: <b>${lista.length}</b>`,
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.command("substituirestoque", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+
+  const raw = (ctx.match || "").trim();
+  const idxPipe = raw.indexOf("|");
+  if (idxPipe === -1) {
+    return ctx.reply(
+      "<b>Como usar /substituirestoque:</b>\n\n" +
+        "<code>/substituirestoque cc_normal black 1 | novo conteudo do item</code>",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const antesPipe = raw.slice(0, idxPipe).trim();
+  const novoConteudo = raw.slice(idxPipe + 1).trim();
+  const partes = antesPipe.split(/\s+/);
+
+  const cat = normalizarCategoriaEstoque(partes[0]);
+  const sub = (partes[1] || "").toLowerCase();
+  const pos = Number(partes[2]) - 1;
+
+  if (!partes[0] || !sub || !Number.isInteger(pos) || pos < 0 || !novoConteudo) {
+    return ctx.reply(
+      "❌ Formato inválido.\nUse: <code>/substituirestoque cc_normal black 1 | novo conteudo</code>",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const dados = carregarPainelDados();
+  const lista = dados?.estoque?.[cat]?.[sub];
+
+  if (!Array.isArray(lista) || !lista.length) {
+    return ctx.reply(
+      `⚠️ Nenhum item encontrado em <b>${cat} / ${sub}</b>.`,
+      { parse_mode: "HTML" }
+    );
+  }
+
+  if (pos >= lista.length) {
+    return ctx.reply(
+      `❌ Posição inválida. Use um número de <b>1</b> até <b>${lista.length}</b>.`,
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const atual = lista[pos];
+  lista[pos] =
+    typeof atual === "object" && atual !== null
+      ? { ...atual, conteudo: novoConteudo, atualizadoEm: new Date().toISOString() }
+      : { conteudo: novoConteudo, criadoEm: new Date().toISOString() };
+
+  salvarPainelDados(dados);
+
+  return ctx.reply(
+    `♻️ Item <b>#${pos + 1}</b> substituído com sucesso em <b>${cat} / ${sub}</b>.`,
+    { parse_mode: "HTML" }
+  );
+});
+
+       bot.command("setdesc", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+
+  const raw = (ctx.match || "").trim();
+  if (!raw || !raw.includes("|")) {
+    return ctx.reply(
+      "<b>Como usar /setdesc:</b>\n\n" +
+        "• Uma descrição (ex.: ajuda):\n" +
+        "  <code>/setdesc ajuda | Novo texto da ajuda</code>\n\n" +
+        "• Várias descrições de uma vez (separe por linha):\n" +
+        "  <code>/setdesc ajuda | Texto da ajuda\n" +
+        "cat_normal | Descrição CC Normal\n" +
+        "cat_full | Descrição CC Full</code>",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const dados = carregarPainelDados();
+  dados.descricoes = dados.descricoes || {};
+  dados.catalogos = dados.catalogos || {};
+
+  const linhas = raw
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const salvas = [];
+
+  for (const linha of linhas) {
+    const idx = linha.indexOf("|");
+    if (idx === -1) continue;
+
+    const chave = linha.slice(0, idx).trim();
+    const valor = linha.slice(idx + 1).trim();
+    if (!chave || !valor) continue;
+
+    dados.descricoes[chave] = valor;
+
+    if (dados.catalogos[chave] && typeof dados.catalogos[chave] === "object") {
+      dados.catalogos[chave].descricao = valor;
+    }
+
+    salvas.push(chave);
+  }
+
+  if (!salvas.length) {
+    return ctx.reply(
+      "⚠️ Nenhuma descrição válida encontrada. Use o formato <code>chave | texto</code>.",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  salvarPainelDados(dados);
+
+  return ctx.reply(
+    `✅ Descrição(ões) salva(s): <b>${salvas.join(", ")}</b>`,
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.command("addthumb", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+
+  const partes = (ctx.match || "").trim().split(/\s+/);
+  const chave = (partes[0] || "").toLowerCase().trim();
+  const url = (partes[1] || "").trim();
+
+  if (!chave || !url || !/^https?:\/\//i.test(url)) {
+    return ctx.reply(
+      "<b>Como usar /addthumb:</b>\n\n" +
+        "<code>/addthumb santander https://files.catbox.moe/exemplo.png</code>\n\n" +
+        "• Informe a palavra-chave (banco, bandeira ou BIN) e o link direto da imagem.",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const dados = carregarPainelDados();
+  if (!dados.thumbnails || typeof dados.thumbnails !== "object") {
+    dados.thumbnails = {};
+  }
+
+  dados.thumbnails[chave] = url;
+  salvarPainelDados(dados);
+
+  return ctx.reply(
+    `🖼️ Thumbnail salva!\n• Chave: <code>${chave}</code>\n• URL: <code>${url}</code>`,
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.command("verthumbs", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+
+  const dados = carregarPainelDados();
+  const thumbs = dados?.thumbnails || {};
+  const chaves = Object.keys(thumbs);
+
+  if (!chaves.length) {
+    return ctx.reply("🖼️ Nenhuma thumbnail personalizada cadastrada ainda.");
+  }
+
+  const linhas = chaves.map((k) => `• <code>${k}</code> → ${thumbs[k]}`);
+  return ctx.reply(`🖼️ <b>Thumbnails Cadastradas</b>\n\n${linhas.join("\n")}`, {
+    parse_mode: "HTML"
+  });
+});
+
+  bot.command("removerestoque", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+
+  const partes = (ctx.match || "").trim().split(/\s+/);
+  const catRaw = partes[0];
+  const subRaw = partes[1];
+  const acaoRaw = partes[2];
+
+  if (!catRaw || !subRaw || !acaoRaw) {
+    return ctx.reply(
+      "<b>Como usar /removerestoque:</b>\n\n" +
+        "• Remover 1, 2, 3... itens do início:\n" +
+        "  <code>/removerestoque cc_normal black 2</code>\n\n" +
+        "• Remover posição específica (ex.: item 1):\n" +
+        "  <code>/removerestoque cc_normal black pos 1</code>",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const cat = normalizarCategoriaEstoque(catRaw);
+  const sub = subRaw.toLowerCase();
+  const acao = acaoRaw.toLowerCase();
+  const dados = carregarPainelDados();
+  const lista = dados?.estoque?.[cat]?.[sub];
+
+  if (!Array.isArray(lista) || !lista.length) {
+    return ctx.reply(
+      `⚠️ Nenhum item encontrado em <b>${cat} / ${sub}</b>.`,
+      { parse_mode: "HTML" }
+    );
+  }
+
+  let resumo = "";
+
+  if (acao === "pos") {
+    const idx = Number(partes[3]) - 1;
+    if (!Number.isInteger(idx) || idx < 0 || idx >= lista.length) {
+      return ctx.reply(
+        `❌ Posição inválida. Use um número de <b>1</b> até <b>${lista.length}</b>.`,
+        { parse_mode: "HTML" }
+      );
+    }
+    lista.splice(idx, 1);
+    resumo = `🗑️ Removido o item <b>#${idx + 1}</b> de <b>${cat} / ${sub}</b>.`;
+  } else {
+    const qtd = Number(acao);
+    if (!Number.isInteger(qtd) || qtd <= 0) {
+      return ctx.reply(
+        "❌ Informe uma quantidade válida (ex.: <code>1</code>, <code>2</code>, <code>3</code>) ou <code>pos</code>.",
+        { parse_mode: "HTML" }
+      );
+    }
+    const removidos = lista.splice(0, qtd);
+    resumo = `🗑️ Removido(s) <b>${removidos.length}</b> item(ns) de <b>${cat} / ${sub}</b>.`;
+  }
+
+  salvarPainelDados(dados);
+
+  return ctx.reply(
+    `${resumo}\n📦 Restante em <b>${cat} / ${sub}</b>: <b>${lista.length}</b>`,
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.command("substituirestoque", async (ctx) => {
+  if (!isAdmin(ctx)) return ctx.reply("⛔ Acesso negado.");
+
+  const raw = (ctx.match || "").trim();
+  const idxPipe = raw.indexOf("|");
+  if (idxPipe === -1) {
+    return ctx.reply(
+      "<b>Como usar /substituirestoque:</b>\n\n" +
+        "<code>/substituirestoque cc_normal black 1 | novo conteudo do item</code>",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const antesPipe = raw.slice(0, idxPipe).trim();
+  const novoConteudo = raw.slice(idxPipe + 1).trim();
+  const partes = antesPipe.split(/\s+/);
+
+  const cat = normalizarCategoriaEstoque(partes[0]);
+  const sub = (partes[1] || "").toLowerCase();
+  const pos = Number(partes[2]) - 1;
+
+  if (!partes[0] || !sub || !Number.isInteger(pos) || pos < 0 || !novoConteudo) {
+    return ctx.reply(
+      "❌ Formato inválido.\nUse: <code>/substituirestoque cc_normal black 1 | novo conteudo</code>",
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const dados = carregarPainelDados();
+  const lista = dados?.estoque?.[cat]?.[sub];
+
+  if (!Array.isArray(lista) || !lista.length) {
+    return ctx.reply(
+      `⚠️ Nenhum item encontrado em <b>${cat} / ${sub}</b>.`,
+      { parse_mode: "HTML" }
+    );
+  }
+
+  if (pos >= lista.length) {
+    return ctx.reply(
+      `❌ Posição inválida. Use um número de <b>1</b> até <b>${lista.length}</b>.`,
+      { parse_mode: "HTML" }
+    );
+  }
+
+  const atual = lista[pos];
+  lista[pos] =
+    typeof atual === "object" && atual !== null
+      ? { ...atual, conteudo: novoConteudo, atualizadoEm: new Date().toISOString() }
+      : { conteudo: novoConteudo, criadoEm: new Date().toISOString() };
+
+  salvarPainelDados(dados);
+
+  return ctx.reply(
+    `♻️ Item <b>#${pos + 1}</b> substituído com sucesso em <b>${cat} / ${sub}</b>.`,
+    { parse_mode: "HTML" }
+  );
 });
 
 bot.command("vercat", async (ctx) => {
