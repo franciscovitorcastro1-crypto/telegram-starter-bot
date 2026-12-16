@@ -1115,15 +1115,16 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
       termo = partes.slice(1).join(" ").trim();
     }
 
-        // Quando ainda não digitou nada após o filtro
+            // Quando ainda não digitou nada após o filtro
     if (!termo) {
       await ctx.answerInlineQuery(
         [
           {
             type: "article",
             id: "nada_digitado",
-            title: "💳 Nada foi digitado",
+            title: "Nada foi digitado",
             description: "Comece a digitar para dar início a pesquisa",
+            thumbnail_url: "COLE_AQUI_O_LINK_DA_IMAGEM",
             input_message_content: {
               message_text: "🔎 Digite um termo após o filtro para pesquisar no estoque."
             }
