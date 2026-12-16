@@ -1268,17 +1268,24 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
         ? itemComprado
         : itemComprado?.conteudo || "";
     const textoLimpoBase = limparTextoProdutoEstoque(conteudoBruto);
+const textoLimpoBase = limparTextoProdutoEstoque(conteudoBruto);
 const conteudoLimpo = textoLimpoBase
   .split("\n")
   .filter((linha) => {
     const l = linha.trim();
     if (!l) return true;
-    if (/^-\s*(533020|ELO|CLASSIC|STANDARD|BLACK|INFINITE)\b/i.test(l)) return false;
-    if (/^Pre[cç]o:\s*R\$/i.test(l)) return false;
-    if (/^Novo Saldo:\s*R\$/i.test(l)) return false;
-    if (/^Pontos recebidos:/i.test(l)) return false;
-    if (/^Tempo m[aá]ximo de troca/i.test(l)) return false;
-    if (/^Compra efetuada!?$/i.test(l)) return false;
+    if (
+      /^(?:-\s*)?(533020|ELO|CLASSIC|STANDARD|BLACK|INFINITE|BUSINESS|GOLD|PLATINUM|PREPAID|PR[EÉ][- ]?PAGO|NUBANK|NUBANK GOLD|NUBANK PLATINUM|NUBANK ULTRA|MASTER|MASTERCARD|VISA|AMEX|AMERICAN EXPRESS|HIPERCARD|DINERS|DISCOVER|JCB|AURA|CABAL|SOROCRED|BANRISUL|BRADESCO|ITAU|ITA[UÚ]|SANTANDER|CAIXA|BB|BANCO DO BRASIL|INTER|C6|C6 BANK|ORIGINAL|PAN|NEON|NEXT|WILL|MERCADO PAGO|PICPAY|DIGIO|SAFRA|BTG)\b/i.test(
+        l
+      )
+    ) {
+      return false;
+    }
+    if (/^(?:-\s*)?Pre[cç]o:\s*R\$/i.test(l)) return false;
+    if (/^(?:-\s*)?Novo Saldo:\s*R\$/i.test(l)) return false;
+    if (/^(?:-\s*)?Pontos recebidos:/i.test(l)) return false;
+    if (/^(?:-\s*)?Tempo m[aá]ximo de troca/i.test(l)) return false;
+    if (/^(?:-\s*)?Compra efetuada!?$/i.test(l)) return false;
     return true;
   })
   .join("\n")
