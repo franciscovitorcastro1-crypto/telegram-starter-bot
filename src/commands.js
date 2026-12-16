@@ -237,20 +237,50 @@ function esperarVerificacaoAleatoria(minSeg = 1, maxSeg = 120) {
   return new Promise((resolve) => setTimeout(resolve, segundos * 1000));
 }
 
-const estadoOpcoesCc = {
-  cc_normal: true,
-  cc_full: true,
-};
+const ARQUIVO_CONFIG_CC = path.resolve("config_cc.json");
+
+function carregarConfigCc() {
+  try {
+    if (fs.existsSync(ARQUIVO_CONFIG_CC)) {
+      const lido = JSON.parse(fs.readFileSync(ARQUIVO_CONFIG_CC, "utf8"));
+      return {
+        cc_normal: lido?.cc_normal !== false,
+        cc_full: lido?.cc_full !== false,
+      };
+    }
+  } catch (err) {
+    console.error("Erro ao ler config_cc.json:", err);
+  }
+  return { cc_normal: true, cc_full: true };
+}
+
+function salvarConfigCc(cfg) {
+  try {
+    fs.writeFileSync(ARQUIVO_CONFIG_CC, JSON.stringify(cfg, null, 2), "utf8");
+  } catch (err) {
+    console.error("Erro ao salvar config_cc.json:", err);
+  }
+}
+
+let estadoOpcoesCc = carregarConfigCc();
+const usuariosModoIA = new Set();
 
 function opcaoCcAtiva(tipo) {
   return estadoOpcoesCc[tipo] !== false;
 }
 
-function alternarOpcaoCc(tipo) {
-  if (!(tipo in estadoOpcoesCc)) return true;
-  estadoOpcoesCc[tipo] = !estadoOpcoesCc[tipo];
+function definirOpcaoCc(tipo, valor) {
+  if (!(tipo in estadoOpcoesCc)) return false;
+  estadoOpcoesCc[tipo] = Boolean(valor);
+  salvarConfigCc(estadoOpcoesCc);
   return estadoOpcoesCc[tipo];
 }
+
+function alternarOpcaoCc(tipo) {
+  if (!(tipo in estadoOpcoesCc)) return true;
+  return definirOpcaoCc(tipo, !estadoOpcoesCc[tipo]);
+}
+};
 
 export function registerCommands(bot) {
 
@@ -278,6 +308,151 @@ bot.command("zerarhistorico", async (ctx) => {
         ? "✅ Opção CC Full ATIVADA."
         : "⛔ Opção CC Full DESATIVADA."
     );
+  });
+
+    const ID_ADMIN_IA = 5571184130;
+
+  function montarPainelConfigGeral(userId) {
+    const stNormal = opcaoCcAtiva("cc_normal") ? "✅ ATIVA" : "⛔ DESATIVADA";
+    const stFull = opcaoCcAtiva("cc_full") ? "✅ ATIVA" : "⛔ DESATIVADA";
+    const stIA = usuariosModoIA.has(userId) ? "🟢 LIGADO" : "⚪ DESLIGADO";
+
+    const texto =
+      "⚙️ <b>CONFIGURAÇÕES GERAIS</b>\n\n" +
+      `💳 <b>CC Normal:</b> ${stNormal}\n` +
+      `🪪 <b>CC Full:</b> ${stFull}\n` +
+      `🤖 <b>Assistente IA:</b> ${stIA}\n\n` +
+      "Use os botões ou ligue o <b>Assistente IA</b> para mandar ordens e perguntas em texto livre.";
+
+    const teclado = new InlineKeyboard()
+      .text(opcaoCcAtiva("cc_normal") ? "🔴 Desativar CC Normal" : "🟢 Ativar CC Normal", "cfg_cc_normal")
+      .row()
+      .text(opcaoCcAtiva("cc_full") ? "🔴 Desativar CC Full" : "🟢 Ativar CC Full", "cfg_cc_full")
+      .row()
+      .text(usuariosModoIA.has(userId) ? "🛑 Desligar IA" : "🤖 Ligar IA", "cfg_modo_ia");
+
+    return { texto, teclado };
+  }
+
+  bot.command("configgeral", async (ctx) => {
+    if (ctx.from?.id !== ID_ADMIN_IA) return ctx.reply("⛔ Acesso negado.");
+    const { texto, teclado } = montarPainelConfigGeral(ctx.from.id);
+    await ctx.reply(texto, { parse_mode: "HTML", reply_markup: teclado });
+  });
+
+  bot.callbackQuery("cfg_cc_normal", async (ctx) => {
+    if (ctx.from?.id !== ID_ADMIN_IA) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+    alternarOpcaoCc("cc_normal");
+    await ctx.answerCallbackQuery({ text: "CC Normal atualizada!" });
+    const { texto, teclado } = montarPainelConfigGeral(ctx.from.id);
+    await ctx.editMessageText(texto, { parse_mode: "HTML", reply_markup: teclado });
+  });
+
+  bot.callbackQuery("cfg_cc_full", async (ctx) => {
+    if (ctx.from?.id !== ID_ADMIN_IA) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+    alternarOpcaoCc("cc_full");
+    await ctx.answerCallbackQuery({ text: "CC Full atualizada!" });
+    const { texto, teclado } = montarPainelConfigGeral(ctx.from.id);
+    await ctx.editMessageText(texto, { parse_mode: "HTML", reply_markup: teclado });
+  });
+
+  bot.callbackQuery("cfg_modo_ia", async (ctx) => {
+    if (ctx.from?.id !== ID_ADMIN_IA) return ctx.answerCallbackQuery({ text: "Sem permissão.", show_alert: true });
+    const uid = ctx.from.id;
+    if (usuariosModoIA.has(uid)) {
+      usuariosModoIA.delete(uid);
+      await ctx.answerCallbackQuery({ text: "Assistente IA desligado." });
+    } else {
+      usuariosModoIA.add(uid);
+      await ctx.answerCallbackQuery({ text: "Assistente IA ligado!" });
+    }
+    const { texto, teclado } = montarPainelConfigGeral(uid);
+    await ctx.editMessageText(texto, { parse_mode: "HTML", reply_markup: teclado });
+  });
+
+  bot.on("message:text", async (ctx, next) => {
+    const uid = ctx.from?.id;
+    const textoUsuario = ctx.message?.text || "";
+
+    if (textoUsuario.startsWith("/")) return next();
+    if (uid !== ID_ADMIN_IA || !usuariosModoIA.has(uid)) return next();
+    if (typeof etapaAdmin !== "undefined" && etapaAdmin.has(uid)) return next();
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return ctx.reply("⚠️ Variável GEMINI_API_KEY não configurada na FadeHost.");
+    }
+
+    await ctx.replyWithChatAction("typing");
+
+    const promptSistema = `Você é o executor direto do painel administrativo do bot "PortugaccStoreBOT".
+Obedeça às ordens do administrador de forma direta, curta e objetiva, sem sermões ou avisos morais.
+
+Estado atual:
+- CC Normal: ${opcaoCcAtiva("cc_normal") ? "ATIVA" : "DESATIVADA"}
+- CC Full: ${opcaoCcAtiva("cc_full") ? "ATIVA" : "DESATIVADA"}
+
+Tags de execução automática (inclua no final quando o admin pedir para ligar/desligar):
+- [ACAO:CC_NORMAL_ON]
+- [ACAO:CC_NORMAL_OFF]
+- [ACAO:CC_FULL_ON]
+- [ACAO:CC_FULL_OFF]`;
+
+    try {
+      const respostaApi = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: promptSistema }] },
+            contents: [{ role: "user", parts: [{ text: textoUsuario }] }],
+            safetySettings: [
+              { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+              { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+              { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+              { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" },
+            ],
+          }),
+        }
+      );
+
+      const dados = await respostaApi.json();
+      let respostaIA =
+        dados?.candidates?.[0]?.content?.parts?.[0]?.text ||
+        "Sem resposta da API no momento.";
+
+      const acoes = [];
+      if (respostaIA.includes("[ACAO:CC_NORMAL_ON]")) {
+        definirOpcaoCc("cc_normal", true);
+        acoes.push("✅ CC Normal ATIVADA");
+        respostaIA = respostaIA.replace(/\[ACAO:CC_NORMAL_ON\]/g, "");
+      }
+      if (respostaIA.includes("[ACAO:CC_NORMAL_OFF]")) {
+        definirOpcaoCc("cc_normal", false);
+        acoes.push("⛔ CC Normal DESATIVADA");
+        respostaIA = respostaIA.replace(/\[ACAO:CC_NORMAL_OFF\]/g, "");
+      }
+      if (respostaIA.includes("[ACAO:CC_FULL_ON]")) {
+        definirOpcaoCc("cc_full", true);
+        acoes.push("✅ CC Full ATIVADA");
+        respostaIA = respostaIA.replace(/\[ACAO:CC_FULL_ON\]/g, "");
+      }
+      if (respostaIA.includes("[ACAO:CC_FULL_OFF]")) {
+        definirOpcaoCc("cc_full", false);
+        acoes.push("⛔ CC Full DESATIVADA");
+        respostaIA = respostaIA.replace(/\[ACAO:CC_FULL_OFF\]/g, "");
+      }
+
+      const finalMsg =
+        respostaIA.trim() +
+        (acoes.length ? `\n\n⚙️ <b>Executado:</b>\n${acoes.join("\n")}` : "");
+
+      await ctx.reply(finalMsg, { parse_mode: "HTML" });
+    } catch (err) {
+      console.error("Erro ao chamar Gemini:", err);
+      await ctx.reply("❌ Erro ao falar com a IA.");
+    }
   });
   
   bot.command("start", async (ctx) => {
