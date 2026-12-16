@@ -2024,5 +2024,5 @@ bot.command("listausuarios", async (ctx) => {
     { parse_mode: "HTML" }
   );
 });
-
+}
                                 
