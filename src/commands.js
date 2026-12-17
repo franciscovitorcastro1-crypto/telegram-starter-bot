@@ -1156,8 +1156,6 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
       detalhes: "6504226472504579|08|2028|209",
     });
 
-    const limiteTroca = formatarLimiteTroca(10);
-
         const textoBrutoSimplesItem =
       typeof itemEstoque === "string"
         ? itemEstoque
