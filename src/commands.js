@@ -1166,30 +1166,34 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
           itemEstoque?.produto ||
           "";
 
-    const textoCartaoSimplesItem = limparTextoProdutoEstoque(textoBrutoSimplesItem)
-      .split("\n")
-      .filter((linha) => {
-        const l = linha.trim();
-        if (!l) return true;
-        if (
-          /^(?:-\s*)?(533020|ELO|CLASSIC|STANDARD|BLACK|INFINITE|BUSINESS|GOLD|PLATINUM|SIGNATURE|PREPAID|PR[EÉ][- ]?PAGO|NUBANK|NUBANK GOLD|NUBANK PLATINUM|NUBANK ULTRA|MASTER|MASTERCARD|VISA|AMEX|AMERICAN EXPRESS|HIPERCARD|DINERS|DINERS CLUB|DISCOVER|JCB|AURA|CABAL|SOROCRED|BANRISUL|BRADESCO|ITAU|ITA[UÚ]|SANTANDER|CAIXA|BB|BANCO DO BRASIL|INTER|C6|C6 BANK|ORIGINAL|PAN|NEON|NEXT|WILL|MERCADO PAGO|PICPAY|DIGIO|SAFRA|BTG)\b/i.test(
-          )
-        ) {
-          return false;
-        }
-              if (
-        /^(?:-|\s*)?(✅\s*)?Compra efetuada!?/i.test(l) ||
-        /^(?:-|\s*)?(Pre[çc]o|Novo\s+Saldo|Saldo|Pontos(?:\s+recebidos)?|N[ií]vel|Level|Bandeira|Item)\b/i.test(l) ||
-        /^(?:-|\s*)(ELO|CLASSIC|STANDARD|GOLD|PLATINUM|BLACK|INFINITE|SIGNATURE|VISA|MASTERCARD|AMEX|HIPERCARD)\b/i.test(l)
-      ) {
-        return false;
-        }
-        if (/^(?:-\s*)?Tempo m[aá]ximo de troca/i.test(l)) return false;
-        return false;
-      })
-      .join("\n")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
+          const textoCartaoSimplesItem = (textoBrutoSimplesItem || "")
+        .split("\n")
+        .filter((linha) => {
+          const l = linha.trim();
+          if (!l) return true;
+
+          const temDadosCartao =
+            l.includes("|") ||
+            /^Cart[aã]o\s*:/i.test(l) ||
+            /^\d{13,19}(?:\s*[|:/-]\s*\d+){1,4}/.test(l);
+
+          if (!temDadosCartao) {
+            return false;
+          }
+
+          if (
+            /^(?:-|\s*)?(✅\s*)?Compra efetuada!?/i.test(l) ||
+            /^(?:-|\s*)?(Pre[çc]o|Novo\s+Saldo|Saldo|Pontos(?:\s+recebidos)?|N[ií]vel|Level|Bandeira|Item)\b/i.test(l) ||
+            /^(?:-|\s*)?Tempo m[aá]ximo de troca/i.test(l)
+          ) {
+            return false;
+          }
+
+          return true;
+        })
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
 
             const limiteTroca = formatarLimiteTroca(10);
 
