@@ -24,7 +24,7 @@ function resolverArquivoSeguro(arquivoRelativo) {
   const caminhoCompleto = path.resolve(PROJECT_ROOT, limpo);
 
   if (!caminhoCompleto.startsWith(PROJECT_ROOT)) {
-    throw new Error("Caminho de arquivo fora do projeto não permitido.");
+    throw new Error("Caminho fora da pasta do projeto não é permitido.");
   }
   return { limpo, caminhoCompleto };
 }
@@ -52,7 +52,7 @@ function listarArquivosProjeto(dirAtual = PROJECT_ROOT, prefixo = "") {
 async function chamarGemini(promptSistema, promptUsuario) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    throw new Error("Variável GEMINI_API_KEY não configurada no ambiente.");
+    throw new Error("Faltou configurar a variável GEMINI_API_KEY na FadeHost.");
   }
 
   const modelo = process.env.GEMINI_MODEL || "gemini-2.5-flash";
@@ -72,7 +72,7 @@ async function chamarGemini(promptSistema, promptUsuario) {
         },
       ],
       generationConfig: {
-        temperature: 0.1,
+        temperature: 0.15,
         responseMimeType: "application/json",
       },
     }),
@@ -80,7 +80,7 @@ async function chamarGemini(promptSistema, promptUsuario) {
 
   if (!resposta.ok) {
     const erroTexto = await resposta.text();
-    throw new Error(`Erro na API Gemini (${resposta.status}): ${erroTexto}`);
+    throw new Error(`Falha ao falar com o Gemini (${resposta.status}): ${erroTexto}`);
   }
 
   const dados = await resposta.json();
@@ -88,7 +88,7 @@ async function chamarGemini(promptSistema, promptUsuario) {
     dados?.candidates?.[0]?.content?.parts?.[0]?.text || "";
 
   if (!textoResposta) {
-    throw new Error("A IA retornou uma resposta vazia.");
+    throw new Error("A resposta veio vazia.");
   }
 
   return JSON.parse(textoResposta);
@@ -96,15 +96,16 @@ async function chamarGemini(promptSistema, promptUsuario) {
 
 async function gerarPlanoEdicao({ arquivoAlvo, instrucao, arquivosContexto }) {
   const sistema = `
-Você é um assistente de edição de código para bots em Node.js.
-O usuário deu permissão para você ler os arquivos necessários e alterar TUDO o que ele pedir dentro do arquivo alvo, sem precisar ficar pedindo permissão de linha por linha.
-Regras fundamentais:
-1. Altere APENAS o que o usuário pediu. Não modifique trechos, comandos, variáveis ou formatações que não tenham relação com o pedido.
-2. Quando for editar um arquivo, forneça edições exatas do tipo { "arquivo": "...", "search": "...", "replace": "..." } onde "search" corresponda exatamente ao texto atual do arquivo.
-3. Explique de forma clara e direta o que você conferiu, o que vai mudar e o que vai permanecer intacto.
-4. Responda SEMPRE em JSON válido no formato:
+Você é um parceiro de desenvolvimento de bot em Node.js, falando de forma natural, direta e humana (sem tom robótico ou formal demais).
+O dono do bot te deu permissão para conferir os arquivos necessários e alterar TUDO o que ele pedir dentro do arquivo alvo, de uma vez só, sem ficar pedindo licença a cada linha.
+Regras importantes:
+1. Faça exatamente tudo o que o usuário pediu dentro do escopo solicitado, sem deixar nada pela metade.
+2. Não mexa em trechos, variáveis, comandos ou formatações que não tenham relação com o pedido.
+3. Forneça edições exatas do tipo { "arquivo": "...", "search": "...", "replace": "..." } onde "search" seja idêntico ao trecho atual no arquivo.
+4. No campo "explicacao", fale de forma simples e natural o que você conferiu, o que vai mudar e o que vai continuar igual.
+5. Responda SEMPRE em JSON válido neste formato:
 {
-  "explicacao": "resumo claro do que foi conferido e do que será alterado",
+  "explicacao": "explicação natural e direta do que foi conferido e alterado",
   "edicoes": [
     {
       "arquivo": "src/commands.js",
@@ -120,8 +121,8 @@ Regras fundamentais:
     .join("\n\n");
 
   const usuario = `
-Arquivo principal solicitado: ${arquivoAlvo}
-Pedido do usuário: ${instrucao}
+Arquivo principal: ${arquivoAlvo}
+O que o usuário pediu: ${instrucao}
 
 Arquivos do projeto para conferência:
 ${contextoFormatado}
@@ -136,13 +137,13 @@ export function aplicarEdicoesNoDisco(plano) {
   for (const ed of plano.edicoes || []) {
     const { limpo, caminhoCompleto } = resolverArquivoSeguro(ed.arquivo || "src/commands.js");
     if (!fs.existsSync(caminhoCompleto)) {
-      throw new Error(`Arquivo não encontrado: ${limpo}`);
+      throw new Error(`Não achei o arquivo ${limpo}.`);
     }
 
     const original = fs.readFileSync(caminhoCompleto, "utf8");
 
     if (!ed.search || !original.includes(ed.search)) {
-      throw new Error(`Não foi possível localizar o trecho exato em ${limpo} para aplicar a edição.`);
+      throw new Error(`Não consegui achar o trecho exato em ${limpo} para encaixar a mudança.`);
     }
 
     fs.mkdirSync(BACKUP_DIR, { recursive: true });
@@ -165,7 +166,7 @@ export function aplicarEdicoesNoDisco(plano) {
 export function desfazerUltimoBackup(arquivoRelativo = "src/commands.js") {
   const { limpo } = resolverArquivoSeguro(arquivoRelativo);
   if (!fs.existsSync(BACKUP_DIR)) {
-    throw new Error("Nenhum backup encontrado.");
+    throw new Error("Ainda não tem backup salvo para voltar.");
   }
 
   const prefixo = `${limpo.replace(/[\/\\]/g, "__")}.`;
@@ -176,7 +177,7 @@ export function desfazerUltimoBackup(arquivoRelativo = "src/commands.js") {
     .reverse();
 
   if (backups.length === 0) {
-    throw new Error(`Nenhum backup encontrado para ${limpo}.`);
+    throw new Error(`Não achei backup anterior de ${limpo}.`);
   }
 
   const ultimoBackup = path.join(BACKUP_DIR, backups[0]);
@@ -189,52 +190,53 @@ export function desfazerUltimoBackup(arquivoRelativo = "src/commands.js") {
 export function registrarComandoIA(bot) {
   bot.command("ia", async (ctx) => {
     if (!isAdmin(ctx)) {
-      return ctx.reply("Acesso negado.");
+      return ctx.reply("Opa, esse comando é só para o admin do bot.");
     }
 
     const textoCompleto = (ctx.message?.text || "").replace(/^\/ia(@\w+)?\s*/i, "").trim();
 
     if (!textoCompleto) {
       return ctx.reply(
-        "Como usar o /ia:\n" +
-          "• /ia [arquivo opcional: src/commands.js] <o que você quer fazer>\n" +
-          "• /ia confirmar — aplica e salva a edição planejada\n" +
-          "• /ia cancelar — descarta o plano pendente\n" +
-          "• /ia desfazer [arquivo opcional] — restaura o último backup"
+        "Fala aí, bicho! Manda o que você quer mexer no código.\n\n" +
+          "Exemplos:\n" +
+          "• /ia na compra simples, tira recibo antigo, nível, bandeira, pontos, preço e novo saldo, deixa só os dados do cartão e uma linha em branco antes do tempo de troca\n" +
+          "• /ia confirmar — salva a alteração que eu mostrei\n" +
+          "• /ia cancelar — deixa quieto e não muda nada\n" +
+          "• /ia desfazer — volta o último backup"
       );
     }
 
     const userId = String(ctx.from.id);
 
-    if (/^confirmar$/i.test(textoCompleto)) {
+    if (/^(?:\/ia\s+)?confirmar$/i.test(textoCompleto)) {
       const pendente = planosPendentes.get(userId);
       if (!pendente) {
-        return ctx.reply("Não há nenhuma edição pendente para confirmar.");
+        return ctx.reply("Não tem nenhuma alteração esperando confirmação agora.");
       }
 
       try {
         const alterados = aplicarEdicoesNoDisco(pendente.plano);
         planosPendentes.delete(userId);
         return ctx.reply(
-          `✅ Edição aplicada e salva com sucesso!\nArquivos alterados: ${alterados.join(", ") || "nenhum"}`
+          `Prontinho, já gravei tudo no arquivo! (${alterados.join(", ") || "nenhum"})`
         );
       } catch (err) {
-        return ctx.reply(`❌ Erro ao salvar edição: ${err.message}`);
+        return ctx.reply(`Deu ruim na hora de salvar: ${err.message}`);
       }
     }
 
-    if (/^cancelar$/i.test(textoCompleto)) {
+    if (/^(?:\/ia\s+)?cancelar$/i.test(textoCompleto)) {
       planosPendentes.delete(userId);
-      return ctx.reply("Plano cancelado. Nada foi alterado.");
+      return ctx.reply("Beleza, cancelei aqui e não mexi em nada.");
     }
 
-    if (/^desfazer\b/i.test(textoCompleto)) {
-      const arq = textoCompleto.replace(/^desfazer\s*/i, "").trim() || "src/commands.js";
+    if (/^(?:\/ia\s+)?desfazer\b/i.test(textoCompleto)) {
+      const arq = textoCompleto.replace(/^(?:\/ia\s+)?desfazer\s*/i, "").trim() || "src/commands.js";
       try {
         const restaurado = desfazerUltimoBackup(arq);
-        return ctx.reply(`↩️ Backup restaurado em: ${restaurado}`);
+        return ctx.reply(`Voltei o backup anterior de ${restaurado} direitinho.`);
       } catch (err) {
-        return ctx.reply(`❌ Erro ao desfazer: ${err.message}`);
+        return ctx.reply(`Não deu para desfazer: ${err.message}`);
       }
     }
 
@@ -246,12 +248,12 @@ export function registrarComandoIA(bot) {
       instrucao = matchArquivo[2].trim();
     }
 
-    await ctx.reply("🔎 Conferindo os arquivos e montando o plano de edição...");
+    await ctx.reply("Deixa eu dar uma olhada nos arquivos aqui e já te falo como vou fazer...");
 
     try {
       const { limpo, caminhoCompleto } = resolverArquivoSeguro(arquivoAlvo);
       if (!fs.existsSync(caminhoCompleto)) {
-        return ctx.reply(`❌ Arquivo não encontrado: ${limpo}`);
+        return ctx.reply(`Não encontrei o arquivo ${limpo} por aqui.`);
       }
 
       const todosArquivos = listarArquivosProjeto();
@@ -284,13 +286,13 @@ export function registrarComandoIA(bot) {
 
       const qtdEdicoes = Array.isArray(plano.edicoes) ? plano.edicoes.length : 0;
       return ctx.reply(
-        `📋 *O que eu conferi e vou alterar:*\n${plano.explicacao || "Sem descrição."}\n\n` +
-          `Trechos a editar: ${qtdEdicoes}\n\n` +
-          `Digite */ia confirmar* para aplicar e salvar, ou */ia cancelar* para abortar.`,
+        `${plano.explicacao || "Vou fazer essa alteração para você."}\n\n` +
+          `Ajustes prontos no plano: ${qtdEdicoes}\n\n` +
+          `Se estiver do jeito que você quer, manda */ia confirmar* (ou */ia cancelar* para deixar quieto).`,
         { parse_mode: "Markdown" }
       );
     } catch (err) {
-      return ctx.reply(`❌ Erro ao gerar o plano: ${err.message}`);
+      return ctx.reply(`Opa, deu um erro aqui: ${err.message}`);
     }
   });
-  }
+}
