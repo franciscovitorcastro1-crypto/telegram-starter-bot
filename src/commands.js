@@ -1199,9 +1199,10 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
       `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
       `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
       `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA)}\n` +
-       (textoCartaoSimplesItem ? `\n${textoCartaoSimplesItem}\n\n` : `\n\n`) +
+      `\n${textoCartaoSimplesItem || textoBrutoSimplesItem}\n` +
       `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
-  
+
+    
             await ctx.editMessageText(mensagemCompra, {
       reply_markup: new InlineKeyboard()
         .text("⬅️ Voltar ao início", "voltar_inicio")
