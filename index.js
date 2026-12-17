@@ -12,6 +12,7 @@ import http from "node:http"
 import { Bot, webhookCallback } from "grammy"
 import { registerCommands } from "./src/commands.js"
 import { registrarComandoIA } from "./src/aiEditor.js";
+import { registrarComandoAplicar } from "./src/aplicarEditor.js";
 
 const token = process.env.TELEGRAM_BOT_TOKEN
 if (!token) {
@@ -23,6 +24,7 @@ const mode = (process.env.TELEGRAM_MODE || "polling").trim().toLowerCase()
 const bot = new Bot(token)
 
 registerCommands(bot)
+registrarComandoAplicar(bot);
 registrarComandoIA(bot);
 
 bot.catch((err) => {
