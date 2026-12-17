@@ -1177,12 +1177,12 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
         ) {
           return false;
         }
-        if (/^(?:-\s*)?Compra efetuada!?$/i.test(l)) return false;
-        if (/^(?:-\s*)?Pre[cç]o(?:\s+antigo)?:\s*R\$/i.test(l)) return false;
-        if (/^(?:-\s*)?(?:Novo\s+)?Saldo(?:\s+antigo)?:\s*R\$/i.test(l)) return false;
-        if (/^(?:-\s*)?Pontos(?:\s+recebidos)?:/i.test(l)) return false;
-        if (/^(?:-\s*)?(?:N[ií]vel|Item(?:\s+n[ií]vel)?|Categoria)(?:\s+antig[oa])?:/i.test(l)) {
-          return false;
+              if (
+        /^(?:-|\s*)?(✅\s*)?Compra efetuada!?/i.test(l) ||
+        /^(?:-|\s*)?(Pre[çc]o|Novo\s+Saldo|Saldo|Pontos(?:\s+recebidos)?|N[ií]vel|Level|Bandeira|Item)\b/i.test(l) ||
+        /^(?:-|\s*)(ELO|CLASSIC|STANDARD|GOLD|PLATINUM|BLACK|INFINITE|SIGNATURE|VISA|MASTERCARD|AMEX|HIPERCARD)\b/i.test(l)
+      ) {
+        return false;
         }
         if (/^(?:-\s*)?Tempo m[aá]ximo de troca/i.test(l)) return false;
         return false;
@@ -1199,7 +1199,7 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
       `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
       `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
       `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA)}\n` +
-      `\n${textoCartaoSimplesItem || textoBrutoSimplesItem}\n` +
+      `\n${textoCartaoSimplesItem}\n\n` +
       `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
 
     
