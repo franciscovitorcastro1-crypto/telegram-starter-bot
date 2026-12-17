@@ -1187,20 +1187,22 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
           return false;
         }
         if (/^(?:-\s*)?Tempo m[aá]ximo de troca/i.test(l)) return false;
-        return true;
+        return false;
       })
       .join("\n")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
 
-        const mensagemCompra =
+            const limiteTroca = formatarLimiteTroca(10);
+
+    const mensagemCompra =
       `✅ Compra efetuada!\n` +
       `- ${item.nivel}\n` +
       `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
       `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
       `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA)}\n` +
-      (textoCartaoSimplesItem ? `\n${textoCartaoSimplesItem}\n` : `\n`) +
-      `⏳ Tempo máximo de troca de 10 minutos`;
+       (textoCartaoSimplesItem ? `\n${textoCartaoSimplesItem}\n\n` : `\n\n`) +
+      `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
   
             await ctx.editMessageText(mensagemCompra, {
       reply_markup: new InlineKeyboard()
