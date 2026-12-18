@@ -1441,7 +1441,7 @@ const conteudoLimpo = textoLimpoBaseUnitaria
       `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
       `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
       `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA)}\n` +
-      (textoCartaoSimples ? `\n${textoCartaoSimples}\n` : `\n`) +
+      (conteudoLimpo ? `\n${conteudoLimpo}\n` : `\n`) +
       `⏳ Tempo máximo de troca de 10 minutos`;
     
     await ctx.editMessageText(mensagemCompra, {
