@@ -10,6 +10,26 @@ const PONTOS_POR_COMPRA = 1;
 const ID_DONO = 5571184130;
 const PORCENTAGEM_COMISSAO = 0.15; // 40% no primeiro depósito
 
+let compraEmAndamento = false;
+
+async function executarComTravaCompra(ctx, executar) {
+  if (compraEmAndamento) {
+    await ctx.answerCallbackQuery({
+      text: "⏳ Aguarde a compra atual ser concluída.",
+      show_alert: true
+    });
+    return;
+  }
+
+  compraEmAndamento = true;
+
+  try {
+    await executar();
+  } finally {
+    compraEmAndamento = false;
+  }
+}
+
 function arredondarCentavos(valor) {
   return Math.round((Number(valor || 0) + Number.EPSILON) * 100) / 100;
 }
@@ -1053,7 +1073,8 @@ const niveisCcUnitaria = {
 
 for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
   bot.callbackQuery(acao, async (ctx) => {
-    await ctx.answerCallbackQuery();
+    await executarComTravaCompra(ctx, async () => {
+  await ctx.answerCallbackQuery();
 
     const usuarioAtual = await buscarUsuario(ctx.from.id);
 
@@ -1316,7 +1337,8 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
 
        for (const [acao, item] of Object.entries(niveisUnitaria)) {
   bot.callbackQuery(acao, async (ctx) => {
-    await ctx.answerCallbackQuery();
+    await executarComTravaCompra(ctx, async () => {
+  await ctx.answerCallbackQuery();
 
     const usuarioAtual = await buscarUsuario(ctx.from.id);
 
