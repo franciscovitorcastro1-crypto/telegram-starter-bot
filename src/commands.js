@@ -1116,8 +1116,14 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
 
     if (!itemEstoque) {
   return ctx.editMessageText(
-    "❌ Estoque esgotado ou produto não encontrado. Compra não realizada."
+    `❗ Não há itens disponíveis em <b>cc_normal / ${String(item.nivel || "").trim().toLowerCase()}</b> no momento.`,
+    {
+      parse_mode: "HTML",
+      reply_markup: new InlineKeyboard()
+        .text("⬅️ Voltar", "cc_demo_unitaria")
+    }
   );
+    }
     }
 
     if (itemEstoque) {
