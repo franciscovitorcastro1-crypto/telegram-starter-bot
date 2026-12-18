@@ -1,5 +1,3 @@
-// TESTE DE REDEPLOY 18-12-2026
-
 import { InlineKeyboard } from "grammy";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import fs from "fs";
