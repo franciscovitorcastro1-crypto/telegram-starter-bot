@@ -1124,7 +1124,7 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
     }
   );
     }
-    }
+    
 
     if (itemEstoque) {
       salvarPainelDados(dadosEstoque);
