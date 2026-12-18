@@ -1250,7 +1250,7 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
         .text("⬅️ Voltar ao início", "voltar_inicio")
     });
   });
-}
+});
 
 bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
   await ctx.answerCallbackQuery();
