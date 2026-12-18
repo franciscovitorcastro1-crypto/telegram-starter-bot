@@ -220,9 +220,9 @@ function obterQtdEstoqueSimulada(categoria, nivel) {
       (acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0),
       0
     );
-    return totalCat > 0 ? totalCat : 22;
+    return totalCat;
   } catch {
-    return 22;
+    return 0;
   }
 }
 
