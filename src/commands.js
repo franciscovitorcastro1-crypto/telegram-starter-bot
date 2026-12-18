@@ -1449,7 +1449,7 @@ const conteudoLimpo = textoLimpoBaseUnitaria
         .text("⬅️ Voltar ao início", "voltar_inicio")
     });
   });
- }
+ });
 
       bot.callbackQuery("cc_full_banco", async (ctx) => {
   await ctx.answerCallbackQuery();
