@@ -1103,11 +1103,22 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
 
     const listaNormal = dadosEstoque?.estoque?.cc_normal || {};
     const subEncontrada =
-      Object.keys(listaNormal).find((k) => k.toLowerCase().trim() === chaveSub) || chaveSub;
+      Object.keys(listaNormal).find((k) =>
+  k.normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim() === chaveSub
+) || chaveSub;
 
     const itemEstoque = Array.isArray(listaNormal[subEncontrada])
       ? listaNormal[subEncontrada].shift()
       : null;
+
+    if (!itemEstoque) {
+  return ctx.editMessageText(
+    "❌ Estoque esgotado ou produto não encontrado. Compra não realizada."
+  );
+    }
 
     if (itemEstoque) {
       salvarPainelDados(dadosEstoque);
