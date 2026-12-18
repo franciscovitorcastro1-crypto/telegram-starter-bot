@@ -3396,4 +3396,5 @@ bot.callbackQuery("adm_disparo_start", async (ctx) => {
       await ctx.reply("❌ Não foi possível ler a lista de comandos do arquivo.");
     }
   });
-}
+});
+  
