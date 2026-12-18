@@ -1083,7 +1083,7 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
 
     if (deveSimularSemLive(0.3)) {
       return ctx.editMessageText(
-        `❗ Não consegui achar CCs lives deste outro, mas ainda tem ${qtdRestante} em estoque.\n\n` +
+        `❗ Não consegui achar itens deste tipo, mas ainda tem algumas em estoque.\n\n` +
           "Tente novamente ou escolha outro.",
         {
           reply_markup: new InlineKeyboard()
@@ -1361,7 +1361,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
 
     if (deveSimularSemLive(0.3)) {
       return ctx.editMessageText(
-        `❗ Não consegui achar CCs lives deste outro, mas ainda tem ${qtdRestante} em estoque.\n\n` +
+        `❗ Não consegui achar itens deste tipo, mas ainda tem algumas em estoque.\n\n` +
           "Tente novamente ou escolha outro.",
         {
           reply_markup: new InlineKeyboard()
