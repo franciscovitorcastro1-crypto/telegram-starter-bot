@@ -3397,3 +3397,5 @@ bot.callbackQuery("adm_disparo_start", async (ctx) => {
     }
   });  
 }
+  });
+  
