@@ -1,5 +1,3 @@
-// TESTE-FADEHOST-18122026-PTG
-
 import { InlineKeyboard } from "grammy";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import fs from "fs";
@@ -1075,7 +1073,7 @@ const niveisCcUnitaria = {
 
 for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
   bot.callbackQuery(acao, async (ctx) => {
-    await executarComTravaCompra(ctx, async () => {
+    return executarComTravaCompra(ctx, async () => {
   await ctx.answerCallbackQuery();
 
     const usuarioAtual = await buscarUsuario(ctx.from.id);
@@ -1339,7 +1337,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
 
        for (const [acao, item] of Object.entries(niveisUnitaria)) {
   bot.callbackQuery(acao, async (ctx) => {
-    await executarComTravaCompra(ctx, async () => {
+    return executarComTravaCompra(ctx, async () => {
   await ctx.answerCallbackQuery();
 
     const usuarioAtual = await buscarUsuario(ctx.from.id);
