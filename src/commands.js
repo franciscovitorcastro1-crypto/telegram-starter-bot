@@ -1167,9 +1167,13 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
         const l = linha.trim();
         if (!l) return true;
         if (
-          /^(?:-\s*)?(533020|ELO|CLASSIC|STANDARD|BLACK|INFINITE|BUSINESS|GOLD|PLATINUM|SIGNATURE|PREPAID|PR[EÉ][- ]?PAGO|NUBANK|NUBANK GOLD|NUBANK PLATINUM|NUBANK ULTRA|MASTER|MASTERCARD|VISA|AMEX|AMERICAN EXPRESS|HIPERCARD|DINERS|DINERS CLUB|DISCOVER|JCB|AURA|CABAL|SOROCRED|BANRISUL|BRADESCO|ITAU|ITA[UÚ]|SANTANDER|CAIXA|BB|BANCO DO BRASIL|INTER|C6|C6 BANK|ORIGINAL|PAN|NEON|NEXT|WILL|MERCADO PAGO|PICPAY|DIGIO|SAFRA|BTG)\b/i.test(l)
-          )
-        ) {
+  /^(?:-\s*)?(533020|ELO|CLASSIC|STANDARD|BLACK|INFINITE|BUSINESS|GOLD|PLATINUM|SIGNATURE|PREPAID|PR[EÉ][- ]?PAGO|NUBANK|NUBANK GOLD|NUBANK PLATINUM|NUBANK ULTRA|MASTER|MASTERCARD|VISA|AMEX|AMERICAN EXPRESS|HIPERCARD|DINERS|DINERS CLUB|DISCOVER|JCB|AURA|CABAL|SOROCRED|BANRISUL|BRADESCO|ITAU|ITA[UÚ]|SANTANDER|CAIXA|BB|BANCO DO BRASIL|INTER|C6|C6 BANK|ORIGINAL|PAN|NEON|NEXT|WILL|MERCADO PAGO|PICPAY|DIGIO|SAFRA|BTG)\b/i.test(l)
+) {
+```[span_1](start_span)[span_1](end_span)[span_2](start_span)[span_2](end_span)
+
+* **Linhas 1169–1172:** trocar pelo bloco acima (e apagar o `)` extra que estava na 1172 antes do `{`)[span_3](start_span)[span_3](end_span).
+* **GitHub:** **Commit changes...** no `main` (se o botão continuar cinza, dá um espaço e apaga no fim do arquivo pra ativar)[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span).
+* **FadeHost:** **Redeploy** (sem **Restart** depois).
           return false;
         }
         if (/^(?:-\s*)?Compra efetuada!?$/i.test(l)) return false;
