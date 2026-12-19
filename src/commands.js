@@ -1,3 +1,5 @@
+// TESTE-FADEHOST-18122026-PTG
+
 import { InlineKeyboard } from "grammy";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import fs from "fs";
