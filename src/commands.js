@@ -317,6 +317,17 @@ function alternarOpcaoCc(tipo) {
 }
 
 export function registerCommands(bot) {
+
+  bot.command("destravar", async (ctx) => {
+    if (ctx.from?.id !== ID_DONO) return ctx.reply("⛔ Sem permissão.");
+    const alvo = (ctx.match || "").trim().replace(/\D+/g, "") || String(ctx.from.id);
+    if (alvo === "todos") {
+      comprasEmAndamento.clear();
+      return ctx.reply("🔓 Todas as travas de compra foram limpas.");
+    }
+    comprasEmAndamento.delete(alvo);
+    return ctx.reply(`🔓 Trava removida para o ID ${alvo}.`);
+  });
   bot.on("callback_query:data", async (ctx, next) => {
     const data = ctx.callbackQuery?.data || "";
     const ehCompra =
