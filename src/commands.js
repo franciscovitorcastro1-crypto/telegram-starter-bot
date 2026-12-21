@@ -1249,6 +1249,7 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
     });
   });
 });
+}
 
 bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
   await ctx.answerCallbackQuery();
@@ -3393,4 +3394,5 @@ bot.callbackQuery("adm_disparo_start", async (ctx) => {
       await ctx.reply("❌ Não foi possível ler a lista de comandos do arquivo.");
     }
   });
+}
 }
