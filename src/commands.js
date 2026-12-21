@@ -1148,11 +1148,11 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
         "⏰ Aguarde, estou verificando por uma CC live no banco de dados..."
       );
 
-    await esperarVerificacaoAleatoria(1, 30);
+    await esperarVerificacaoAleatoria(1, 3);
 
     const qtdRestante = obterQtdEstoqueSimulada("cc_normal", item.nivel);
 
-    if (deveSimularSemLive(0.3)) {
+    if (false) {
       return ctx.editMessageText(
         `❗ Não consegui achar itens deste tipo, mas ainda tem algumas em estoque.\n\n` +
           "Tente novamente ou escolha outro.",
@@ -1432,11 +1432,11 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
       "⏰ Aguarde, estou verificando por uma CC live no banco de dados..."
     );
 
-    await esperarVerificacaoAleatoria(1, 30);
+    await esperarVerificacaoAleatoria(1, 3);
 
     const qtdRestante = listaSub.length;
 
-    if (deveSimularSemLive(0.3)) {
+    if (false) {
       return ctx.editMessageText(
         `❗ Não consegui achar itens deste tipo, mas ainda tem algumas em estoque.\n\n` +
           "Tente novamente ou escolha outro.",
