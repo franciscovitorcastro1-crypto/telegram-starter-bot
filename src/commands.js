@@ -10,10 +10,12 @@ const PONTOS_POR_COMPRA = 1;
 const ID_DONO = 5571184130;
 const PORCENTAGEM_COMISSAO = 0.15; // 40% no primeiro depósito
 
-let compraEmAndamento = false;
+const comprasEmAndamento = new Set();
 
 async function executarComTravaCompra(ctx, executar) {
-  if (compraEmAndamento) {
+  const idUsuario = String(ctx.from.id);
+
+  if (comprasEmAndamento.has(idUsuario)) {
     await ctx.answerCallbackQuery({
       text: "⏳ Aguarde a compra atual ser concluída.",
       show_alert: true
@@ -21,12 +23,12 @@ async function executarComTravaCompra(ctx, executar) {
     return;
   }
 
-  compraEmAndamento = true;
+  comprasEmAndamento.add(idUsuario);
 
   try {
-    await executar();
+    return await executar();
   } finally {
-    compraEmAndamento = false;
+    comprasEmAndamento.delete(idUsuario);
   }
 }
 
