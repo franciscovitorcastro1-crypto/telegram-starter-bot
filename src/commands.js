@@ -13,12 +13,16 @@ const PORCENTAGEM_COMISSAO = 0.15; // 40% no primeiro depósito
 const comprasEmAndamento = new Map();
 const TEMPO_MAX_TRAVA_MS = 90 * 1000;
 
-function limparTravaExpirada(idUsuario) {
-  const info = comprasEmAndamento.get(idUsuario);
-  if (!info) return;
+function obterTravaAtiva(idUsuario) {
+  if (!idUsuario) return null;
+  const chave = String(idUsuario);
+  const info = comprasEmAndamento.get(chave);
+  if (!info) return null;
   if (Date.now() - info.inicio > TEMPO_MAX_TRAVA_MS) {
-    comprasEmAndamento.delete(idUsuario);
+    comprasEmAndamento.delete(chave);
+    return null;
   }
+  return info;
 }
 
 async function executarComTravaCompra(ctx, executar) {
@@ -313,6 +317,30 @@ function alternarOpcaoCc(tipo) {
 }
 
 export function registerCommands(bot) {
+  bot.on("callback_query:data", async (ctx, next) => {
+    const data = ctx.callbackQuery?.data || "";
+    const ehCompra =
+      data === "comprar_cc" ||
+      data === "cc_simples" ||
+      data === "cc_full" ||
+      data === "cc_demo_unitaria" ||
+      data === "cc_full_unitaria" ||
+      data.startsWith("comprar_cc_") ||
+      data.startsWith("comprar_unit_") ||
+      data.startsWith("buy_cc_") ||
+      data.startsWith("buy_bindata_") ||
+      data.startsWith("buy_bank_");
+
+    if (ehCompra && obterTravaAtiva(ctx.from?.id)) {
+      await ctx.answerCallbackQuery({
+        text: "⏳ Aguarde a compra atual ser concluída.",
+        show_alert: true
+      }).catch(() => {});
+      return;
+    }
+    return next();
+  });
+
 
 bot.command("zerarhistorico", async (ctx) => {
   await atualizarUsuario(ctx.from.id, (usuario) => {
