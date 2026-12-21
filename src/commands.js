@@ -70,6 +70,16 @@ function formatarLimiteTroca(minutos = 10) {
 
 let fila = Promise.resolve();
 
+async function lerBanco() {
+  try {
+    const raw = await readFile(arquivoBanco, "utf8");
+    const parsed = JSON.parse(raw || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
 function atualizarUsuario(id, alteracao) {
   fila = fila.catch(() => {}).then(async () => {
     const banco = await lerBanco();
