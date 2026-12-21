@@ -10,20 +10,10 @@ const PONTOS_POR_COMPRA = 1;
 const ID_DONO = 5571184130;
 const PORCENTAGEM_COMISSAO = 0.15; // 40% no primeiro depósito
 
-const comprasEmAndamento = new Map();
-const TEMPO_MAX_TRAVA_MS = 90 * 1000;
-
-function limparTravaExpirada(idUsuario) {
-  const info = comprasEmAndamento.get(idUsuario);
-  if (!info) return;
-  if (Date.now() - info.inicio > TEMPO_MAX_TRAVA_MS) {
-    comprasEmAndamento.delete(idUsuario);
-  }
-}
+const comprasEmAndamento = new Set();
 
 async function executarComTravaCompra(ctx, executar) {
   const idUsuario = String(ctx.from.id);
-  limparTravaExpirada(idUsuario);
 
   if (comprasEmAndamento.has(idUsuario)) {
     await ctx.answerCallbackQuery({
@@ -33,7 +23,8 @@ async function executarComTravaCompra(ctx, executar) {
     return;
   }
 
-  comprasEmAndamento.set(idUsuario, { inicio: Date.now() });
+  comprasEmAndamento.add(idUsuario);
+
   try {
     return await executar();
   } finally {
