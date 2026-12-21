@@ -50,6 +50,204 @@ async function executarComTravaCompra(ctx, executar) {
     }
   }
 
+function formatarLimiteTroca(minutos = 10) {
+  const limite = new Date(Date.now() + minutos * 60 * 1000);
+
+  const partes = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(limite);
+
+  const get = (tipo) => partes.find((p) => p.type === tipo)?.value || "00";
+  return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}:${get("second")}`;
+}
+
+let fila = Promise.resolve();
+
+function atualizarUsuario(id, alteracao) {
+  fila = fila.catch(() => {}).then(async () => {
+    const banco = await lerBanco();
+
+    if (!banco[id]) {
+      banco[id] = { saldo: 0, pontos: 0 };
+    }
+
+    alteracao(banco[id], banco);
+
+    await writeFile(
+      arquivoBanco,
+      JSON.stringify(banco, null, 2),
+      "utf8"
+    );
+
+    return banco[id];
+  });
+
+  return fila;
+}
+
+async function registrarCompra(idUsuario, dadosCompra) {
+  return atualizarUsuario(idUsuario, (usuario) => {
+    if (!Array.isArray(usuario.compras)) {
+      usuario.compras = [];
+    }
+
+    const valorLimpo = arredondarCentavos(dadosCompra.valor || 0);
+
+    if (valorLimpo > 0) {
+      usuario.saldo = arredondarCentavos((usuario.saldo || 0) - valorLimpo);
+    }
+
+    usuario.pontos = arredondarCentavos(
+      (usuario.pontos || 0) + (dadosCompra.pontos ?? PONTOS_POR_COMPRA)
+    );
+
+    usuario.compras.unshift({
+      id: dadosCompra.id || `CMP-${Date.now().toString().slice(-6)}`,
+      categoria: dadosCompra.categoria || "CC",
+      descricao: dadosCompra.descricao || "Compra realizada",
+      valor: valorLimpo,
+      pontos: dadosCompra.pontos ?? PONTOS_POR_COMPRA,
+      saldoAposCompra: usuario.saldo,
+      detalhes: dadosCompra.detalhes || "Sem detalhes extras registrados.",
+      data: new Date().toLocaleString("pt-BR")
+    });
+
+    if (usuario.compras.length > 50) {
+      usuario.compras = usuario.compras.slice(0, 50);
+    }
+  });
+}
+
+async function buscarUsuario(id) {
+  const banco = await lerBanco();
+
+  return banco[id] || {
+    saldo: 0,
+    pontos: 0
+  };
+}
+
+function formatarSaldo(valor) {
+  return Number(valor).toFixed(2).replace(".", ",");
+}
+
+function menuPrincipal() {
+  return new InlineKeyboard()
+    .text("💳 Comprar CC", "comprar_cc")
+    .row()
+    .text("👤 Minha conta", "conta")
+    .text("💰 Adicionar saldo", "saldo")
+    .row()
+    .url("👑 Dono", "https://t.me/tropadoportuga171");
+}
+
+function tecladoConta() {
+  return new InlineKeyboard()
+    .text("💳 Histórico", "conta_historico")
+    .row()
+    .text("📢 Afiliado", "conta_afiliado")
+    .row()
+    .text("💎 Trocar pontos", "conta_trocar_pontos")
+    .row()
+    .text("❓ Ajuda", "conta_ajuda")
+    .row()
+    .text("🔔 Ajustar notificações", "conta_notificacoes")
+    .row()
+    .text("⬅️ Voltar", "voltar_inicio");
+}
+
+function tecladoVoltarConta() {
+  return new InlineKeyboard()
+    .text("⬅️ Voltar", "conta");
+}
+
+function tecladoNotificacoes(ligado) {
+  return new InlineKeyboard()
+    .text(
+      ligado ? "🔕 Desligar notificações" : "🔔 Ligar notificações",
+      "alternar_notificacoes"
+    )
+    .row()
+    .text("⬅️ Voltar", "conta");
+}
+  
+async function mostrarInicio(ctx) {
+  const usuario = await buscarUsuario(ctx.from.id);
+const pontos = Number(usuario.pontos || 0);
+const valorPontos = pontos * 0.5;
+  
+  const descricao =
+    "👋 SEJA MUITO BEM-VINDO(A)!\n\n" +
+    "🚀 Estamos felizes em receber você!\n\n" +
+    "🛍️ Explore nosso catálogo de demonstração.\n\n" +
+    "⚡ Atendimento e suporte: @tropadoportuga171\n\n" +
+    "👇 Escolha uma opção abaixo para começar!\n\n" +
+    "━━━━━━━━━━━━━━━━━━\n\n" +
+    "🏦 CARTEIRA:\n\n" +
+    `├ 🆔 ID: ${ctx.from.id}\n` +
+    `├ 💰 Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
+    `└ 💎 Pontos: ${pontos.toFixed(2).replace(".", ",")} (~R$${valorPontos.toFixed(2).replace(".", ",")})\n\n` +
+    `🔒 Resgate disponível a partir de ${MINIMO_RESGATE} pontos.`;
+
+  await ctx.editMessageText(descricao, {
+    link_preview_options: {
+      url: imagem,
+      prefer_large_media: true,
+      show_above_text: false
+    },
+    reply_markup: menuPrincipal()
+  });
+}
+
+async function mostrarConta(ctx) {
+  const usuario = await buscarUsuario(ctx.from.id);
+
+  const descricao =
+    "👤 MINHA CONTA\n\n" +
+    "Aqui você pode visualizar os detalhes da sua conta ou realizar alterações.\n\n" +
+    "━━━━━━━━━━━━━━━━━━\n\n" +
+    "🏦 CARTEIRA:\n\n" +
+    `├ 🆔 ID: ${ctx.from.id}\n` +
+    `├ 💰 Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
+    `└ 💎 Pontos: ${Number(usuario.pontos || 0).toFixed(2).replace(".", ",")} (~R$${(Number(usuario.pontos || 0) * 0.5).toFixed(2).replace(".", ",")})\n\n` +
+    "━━━━━━━━━━━━━━━━━━\n\n" +
+    (usuario.pontos >= MINIMO_RESGATE
+      ? "✅ Você atingiu o mínimo de pontos para solicitar um resgate de demonstração."
+      : `🔒 Faltam ${MINIMO_RESGATE - usuario.pontos} pontos para atingir o mínimo de resgate.`);
+
+  await ctx.editMessageText(descricao, {
+    reply_markup: tecladoConta()
+  });
+}
+
+function obterQtdEstoqueSimulada(categoria, nivel) {
+  try {
+    const dados = carregarPainelDados();
+    const cat = normalizarCategoriaEstoque(categoria);
+    const subMap = dados?.estoque?.[cat] || {};
+    const nivelLower = String(nivel || "").toLowerCase();
+
+    if (subMap[nivelLower] && Array.isArray(subMap[nivelLower])) {
+      return subMap[nivelLower].length;
+    }
+
+    const totalCat = Object.values(subMap).reduce(
+      (acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0),
+      0
+    );
+    return totalCat;
+  } catch {
+    return 0;
+  }
+}
+
 function deveSimularSemLive(chance = 0.3) {
   return Math.random() < chance;
 }
