@@ -1223,13 +1223,19 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
       .replace(/\n{3,}/g, "\n\n")
       .trim();
     
-    const usuario = await registrarCompra(ctx.from.id, {
+    let usuario;
+    try {
+      usuario = await registrarCompra(ctx.from.id, {
       categoria: "CC Unitária",
       descricao: `Nível ${item.nivel}`,
       valor: item.preco,
       pontos: PONTOS_POR_COMPRA,
       detalhes: "6504226472504579|08|2028|209",
-    });
+      });
+    } catch (errCompra) {
+      console.error("[COMPRA_ERR]", errCompra);
+      return ctx.editMessageText("❌ Erro ao registrar a compra. Tente novamente.");
+    }
 
         const textoBrutoSimplesItem =
       typeof itemEstoque === "string"
@@ -1272,17 +1278,17 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
 
             const limiteTroca = formatarLimiteTroca(10);
 
+    const dadosEntrega = textoCartaoSimplesItem || textoBrutoSimplesItem || "Dados indisponíveis";
     const mensagemCompra =
       `✅ Compra efetuada!\n` +
       `- ${item.nivel}\n` +
       `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
       `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
       `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA)}\n` +
-      `\n${textoCartaoSimplesItem}\n\n` +
+      `\n${dadosEntrega}\n\n` +
       `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
 
-    
-            await ctx.editMessageText(mensagemCompra, {
+    await ctx.editMessageText(mensagemCompra, {
       reply_markup: new InlineKeyboard()
         .text("⬅️ Voltar ao início", "voltar_inicio")
     });
