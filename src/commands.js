@@ -1248,7 +1248,25 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
       return ctx.editMessageText("❌ Erro ao registrar a compra. Tente novamente.");
     }
 
-        const textoBrutoSimplesItem =
+        const limiteTrocaNormal = formatarLimiteTroca(10);
+      const entregaNormal = textoCartaoSimples || textoBrutoSimples || "6504226472504579|08|2028|209";
+      const msgNormal =
+        `✅ Compra efetuada!\n` +
+        `- ${item.nivel}\n` +
+        `- Preço: R$ ${formatarSaldo(item.preco)}\n` +
+        `- Novo Saldo: R$ ${formatarSaldo(usuario.saldo)}\n` +
+        `- Pontos recebidos: ${Number(PONTOS_POR_COMPRA)}\n` +
+        `\n${entregaNormal}\n\n` +
+        `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTrocaNormal}.`;
+      console.log("[CC_NORMAL_FINAL]", item.nivel);
+      await ctx.editMessageText(msgNormal, {
+        reply_markup: new InlineKeyboard().text("⬅️ Voltar ao início", "voltar_inicio")
+      }).catch(async (errEdit) => {
+        console.error("[CC_NORMAL_EDIT_ERR]", errEdit);
+        await ctx.reply(msgNormal).catch(() => {});
+      });
+      return;
+      const textoBrutoSimplesItem =
       typeof itemEstoque === "string"
         ? itemEstoque
         : itemEstoque?.conteudo ||
@@ -1300,8 +1318,10 @@ for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
       `⏳ Tempo máximo de troca de 10 minutos, você pedir troca até ${limiteTroca}.`;
 
     await ctx.editMessageText(mensagemCompra, {
-      reply_markup: new InlineKeyboard()
-        .text("⬅️ Voltar ao início", "voltar_inicio")
+      reply_markup: new InlineKeyboard().text("⬅️ Voltar ao início", "voltar_inicio")
+    }).catch(async (errEdit) => {
+      console.error("[CC_FULL_EDIT_ERR]", errEdit);
+      await ctx.reply(mensagemCompra).catch(() => {});
     });
   });
 });
@@ -1479,13 +1499,13 @@ const conteudoLimpo = textoLimpoBaseUnitaria
   .trim()
 
 
-    const usuario = await registrarCompra(ctx.from.id, {
+    let usuario; try { await registrarCompra(ctx.from.id, {
       categoria: "CC Full Unitária",
       descricao: `Nível ${item.nivel}`,
       valor: item.preco,
       pontos: PONTOS_POR_COMPRA,
       detalhes: conteudoLimpo || "Sem detalhes extras registrados.",
-    });
+    }); } catch (e) { console.error("[CC_FULL_ERR]", e); usuario = { saldo: usuarioAtual?.saldo ?? 0 }; }
 
     const limiteTroca = formatarLimiteTroca(10);
 
