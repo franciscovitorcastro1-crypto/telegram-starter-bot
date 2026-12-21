@@ -26,7 +26,8 @@ function obterTravaAtiva(idUsuario) {
 }
 
 async function executarComTravaCompra(ctx, executar) {
-    const idUsuario = String(ctx.from.id);
+    const idUsuario = String(ctx.from?.id || "");
+    if (!idUsuario) return;
     limparTravaExpirada(idUsuario);
     if (comprasEmAndamento.has(idUsuario)) {
       await ctx.answerCallbackQuery({
@@ -36,33 +37,18 @@ async function executarComTravaCompra(ctx, executar) {
       return;
     }
     comprasEmAndamento.set(idUsuario, { inicio: Date.now() });
+    await ctx.answerCallbackQuery().catch(() => {});
     try {
       return await executar();
     } catch (errTrava) {
-      console.error("[TRAVA_EXEC_ERR]", errTrava);
-      await ctx.reply("❌ Erro ao processar a compra. Tente novamente.").catch(() => {});
+      console.error("[UNIT_DIAG]", ctx.callbackQuery?.data, errTrava);
+      await ctx.editMessageText("❌ Falha ao processar a compra unitária. Tente novamente.").catch(async () => {
+        await ctx.reply("❌ Falha ao processar a compra unitária. Tente novamente.").catch(() => {});
+      });
     } finally {
       comprasEmAndamento.delete(idUsuario);
     }
   }
-
-function arredondarCentavos(valor) {
-  return Math.round((Number(valor || 0) + Number.EPSILON) * 100) / 100;
-}
-
-const pastaDados = new URL("../data/", import.meta.url);
-const arquivoBanco = new URL("../data/usuarios.json", import.meta.url);
-
-async function lerBanco() {
-  await mkdir(pastaDados, { recursive: true });
-
-  try {
-    return JSON.parse(await readFile(arquivoBanco, "utf8"));
-  } catch (erro) {
-    if (erro.code === "ENOENT") return {};
-    throw erro;
-  }
-}
 
 function formatarLimiteTroca(minutos = 10) {
   const limite = new Date(Date.now() + minutos * 60 * 1000);
@@ -1125,8 +1111,7 @@ const niveisCcUnitaria = {
 for (const [acao, item] of Object.entries(niveisCcUnitaria)) {
   bot.callbackQuery(acao, async (ctx) => {
     return executarComTravaCompra(ctx, async () => {
-  await ctx.answerCallbackQuery().catch(() => {});
-      const usuarioAtual = await buscarUsuario(ctx.from.id);
+  const usuarioAtual = await buscarUsuario(ctx.from.id);
 
     if (Number(usuarioAtual.saldo || 0) < item.preco) {
       return ctx.editMessageText(
@@ -1413,8 +1398,7 @@ bot.callbackQuery("cc_simples_menu_regras", async (ctx) => {
        for (const [acao, item] of Object.entries(niveisUnitaria)) {
   bot.callbackQuery(acao, async (ctx) => {
     return executarComTravaCompra(ctx, async () => {
-  await ctx.answerCallbackQuery().catch(() => {});
-      const usuarioAtual = await buscarUsuario(ctx.from.id);
+  const usuarioAtual = await buscarUsuario(ctx.from.id);
 
     if (Number(usuarioAtual.saldo || 0) < item.preco) {
       return ctx.editMessageText(
