@@ -3422,6 +3422,8 @@ bot.callbackQuery("adm_disparo_start", async (ctx) => {
   await ctx.reply("📢 Envie a <b>mensagem de disparo</b> para os usuários cadastrados:", { parse_mode: "HTML" });
 });   
 
+}
+// FECHA_FOR_UNITARIA
   bot.command("comandos", async (ctx) => {
     if (!isAdmin(ctx)) return;
 
