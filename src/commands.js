@@ -25,6 +25,10 @@ function obterTravaAtiva(idUsuario) {
   return info;
 }
 
+function limparTravaExpirada(idUsuario) {
+  obterTravaAtiva(idUsuario);
+}
+
 async function executarComTravaCompra(ctx, executar) {
     const idUsuario = String(ctx.from?.id || "");
     if (!idUsuario) return;
@@ -67,6 +71,8 @@ function formatarLimiteTroca(minutos = 10) {
   const get = (tipo) => partes.find((p) => p.type === tipo)?.value || "00";
   return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}:${get("second")}`;
 }
+
+const arquivoBanco = path.resolve("data/usuarios.json");
 
 let fila = Promise.resolve();
 
@@ -1492,7 +1498,7 @@ const conteudoLimpo = textoLimpoBaseUnitaria
   .trim()
 
 
-    let usuario; try { await registrarCompra(ctx.from.id, {
+    let usuario; try { usuario = await registrarCompra(ctx.from.id, {
       categoria: "CC Full Unitária",
       descricao: `Nível ${item.nivel}`,
       valor: item.preco,
@@ -3463,5 +3469,4 @@ bot.callbackQuery("adm_disparo_start", async (ctx) => {
       await ctx.reply("❌ Não foi possível ler a lista de comandos do arquivo.");
     }
   });
-}
 }
